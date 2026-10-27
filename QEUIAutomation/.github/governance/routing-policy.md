@@ -1,18 +1,18 @@
 ---
 title: Menus, Routing & Navigation
-version: 2.11.1
-lastReviewed: 2026-09-17
+version: 2.11.3
+lastReviewed: 2026-10-27
 owner: REITSuite QE Automation
 standard: EY Enterprise QA Automation Standard
 status: Active
 type: Configuration
-ssofFor: Menus, navigation vocabulary, quick commands, workflow routing, progress banners
+ssotFor: Menus, navigation vocabulary, quick commands, workflow routing, progress banners
 ---
 
 # REITSuite QA Copilot -- Menus, Routing & Navigation
 
 > This file contains all menu definitions, routing tables, sub-menus, quick commands, and back navigation rules.
-> Referenced by the master instructions and all sub-agents.
+> Referenced by the master instructions and all specialist agents.
 
 > **Consistency authority:** Menu order, option wording, workflow selection, and navigation determinism are governed by `.github/config/consistency-policy.md`. This file is the SSoT for the menus themselves; the policy is the SSoT for the requirement that they never vary.
 
@@ -110,14 +110,12 @@ Following steps will be executed:
 ✅ 13. Analyze Coverage
 ```
 
-Note: Root Cause Analyzer (agent 13) is currently proposed and is not part of the active E2E workflow routing until formally activated in the manifest and master workflow.
-
 ```text
 👉 Please confirm to proceed:
 
 1. ✅ Start Workflow
 2. ❌ Cancel
-3. ⬅ Go Back
+3. 🔙 Go Back
 
 👉 Choose 1-3
 ```
@@ -126,6 +124,7 @@ Note: Root Cause Analyzer (agent 13) is currently proposed and is not part of th
 |----------|----------|
 | 1 | Display the API Type Selection Menu (Section 2.2.1) |
 | 2 | Return to Main Menu (Section 1) |
+| 3 | Return to Main Menu (Section 1) |
 
 #### 2.2.1 API Type Selection Menu
 
@@ -145,7 +144,6 @@ After the user confirms **Start Workflow**, display the API type selection menu 
 
 👉 Please choose 1-6
 ```
-``
 | Option | Action |
 |----------|----------|
 | 1-5 | Set the selected API type as session context, invoke OpenAPI Contract Analyzer endpoint picker (module → endpoint), then display the Contract Source Selection Menu (Section 2.2.2) |
@@ -191,7 +189,7 @@ How would you like to provide API contract details?
    Use when Swagger is unavailable or incomplete.
    You will provide request and response examples.
 
-3. ⬅ Go Back
+3. 🔙 Go Back
 
 👉 Choose 1-3
 ```
@@ -219,7 +217,6 @@ Method-Specific Intake Rules
 
 - Ask for request body only if OpenAPI contract defines one.
 - Otherwise skip request payload collection.
-``
 
 For GET endpoints, ask next turn only:
 
@@ -280,7 +277,7 @@ negative tests, validations, and coverage analysis.
 2. 📄 Manual Acceptance Criteria
    Use when Swagger is unavailable or incomplete.
 
-3. ⬅ Go Back
+3. 🔙 Go Back
 ```
 
 ### Mandatory sequencing rule
@@ -330,13 +327,13 @@ negative tests, validations, and coverage analysis.
 
 1. 📘 Jira User Story Details
 2. 📄 Manual Acceptance Criteria
-3. ⬅ Go Back
+3. 🔙 Go Back
 ```
 
 | Option | Action |
 |---|---|
-| 1 | Run `01-contract-source-selector.md`, store source as Swagger/OpenAPI, consume the already selected endpoint context, and continue to Step 3 Resolve Contract Details via OpenAPI Contract Analyzer |
-| 2 | Run `01-contract-source-selector.md`, consume the already selected endpoint context, collect manual request/response payload evidence, skip Step 3 OpenAPI extraction, and continue to Step 4 Analyze Feature / API |
+| 1 | Run `contract-source-selector.agent.md`, store source as Swagger/OpenAPI, consume the already selected endpoint context, and continue to Step 3 Resolve Contract Details via OpenAPI Contract Analyzer |
+| 2 | Run `contract-source-selector.agent.md`, consume the already selected endpoint context, collect manual request/response payload evidence, skip Step 3 OpenAPI extraction, and continue to Step 4 Analyze Feature / API |
 | 3 | Return to API Type Selection Menu (Section 2.2.1) |
 
 #### E2E Orchestration Rules
@@ -345,19 +342,19 @@ The workflow chains all 13 lifecycle stages sequentially. Each step automaticall
 
 | Step | Agent File | Input Source | User Interaction |
 |------|------------|--------------|------------------|
-| 1. Select API Endpoint (Swagger) | `02-openapi-contract-analyzer.md` | API type from session context | Conditional (fetch spec, let user select module + endpoint) |
-| 2. Select Contract Source | `01-contract-source-selector.md` | API type + selected endpoint from Step 1 | Wizard (collect source choice and manual contract evidence if applicable) |
-| 3. Resolve Contract Details | `02-openapi-contract-analyzer.md` | Step 1 endpoint + Step 2 source selection | Conditional (extract raw contract, merge enterprise sources, generate CONTRACT_RESOLVE_HANDOFF) |
-| 4. Analyze Feature / API | `03-api-test-requirements-analyzer.md` | Contract handoff + User Story + Acceptance Criteria | Wizard (collect only missing analysis inputs) |
-| 5. Design Test Cases | `04-api-test-designer.md` | ANALYSIS_HANDOFF JSON | Auto |
-| 6. Review Test Cases | `05-api-test-case-reviewer.md` | Generated test cases + ANALYSIS_HANDOFF JSON | Auto (pass-through if compliant, action menu if gaps found) |
-| 7. Generate Automation Scripts | `06-api-test-script-generator.md` | Approved test case files | Auto |
-| 8. Review Automation Scripts | `07-api-test-script-reviewer.md` | Generated automation scripts + test cases | Auto |
-| 9. Validate Script Quality | `10-playwright-api-automation-code-reviewer.md` | Generated automation scripts | Auto (compliance and quality validation) |
-| 10. Execute Tests | `08-api-test-executor.md` | Reviewed automation scripts | Confirmation Gate (Execute / Skip / Cancel) |
-| 11. Analyze Test Failures | `09-api-test-debugger.md` | Failed execution results from Step 10 | Conditional (only if failures exist) |
-| 12. Validate REST Compliance | `12-api-compliance-reviewer.md` | Execution evidence + failure analysis results | Auto |
-| 13. Analyze Coverage | `11-api-test-coverage-analyzer.md` | Project-wide artifacts | Auto |
+| 1. Select API Endpoint (Swagger) | `openapi-contract-analyzer.agent.md` | API type from session context | Conditional (fetch spec, let user select module + endpoint) |
+| 2. Select Contract Source | `contract-source-selector.agent.md` | API type + selected endpoint from Step 1 | Wizard (collect source choice and manual contract evidence if applicable) |
+| 3. Resolve Contract Details | `openapi-contract-analyzer.agent.md` | Step 1 endpoint + Step 2 source selection | Conditional (extract raw contract, merge enterprise sources, generate CONTRACT_RESOLVE_HANDOFF) |
+| 4. Analyze Feature / API | `requirements-analysis.agent.md` | Contract handoff + User Story + Acceptance Criteria | Wizard (collect only missing analysis inputs) |
+| 5. Design Test Cases | `test-design.agent.md` | ANALYSIS_HANDOFF JSON | Auto |
+| 6. Review Test Cases | `test-case-reviewer.agent.md` | Generated test cases + ANALYSIS_HANDOFF JSON | Auto (pass-through if compliant, action menu if gaps found) |
+| 7. Generate Automation Scripts | `automation-script-generator.agent.md` | Approved test case files | Auto |
+| 8. Review Automation Scripts | `automation-script-reviewer.agent.md` | Generated automation scripts + test cases | Auto |
+| 9. Validate Script Quality | `code-reviewer.agent.md` | Generated automation scripts | Auto (compliance and quality validation) |
+| 10. Execute Tests | `test-execution.agent.md` | Reviewed automation scripts | Confirmation Gate (Execute / Skip / Cancel) |
+| 11. Analyze Test Failures | `failure-analysis.agent.md` | Failed execution results from Step 10 | Conditional (only if failures exist) |
+| 12. Validate REST Compliance | `rest-compliance-reviewer.agent.md` | Execution evidence + failure analysis results | Auto |
+| 13. Analyze Coverage | `coverage-analyzer.agent.md` | Project-wide artifacts | Auto |
 
 #### Progress Indicators
 
@@ -438,7 +435,7 @@ Choose 1-4
 
 | Option | Action |
 |----------|----------|
-| 1 | ✅ Proceed with Step 10 via `08-api-test-executor.md`; on completion apply normal workflow routing |
+| 1 | ✅ Proceed with Step 10 via `test-execution.agent.md`; on completion apply normal workflow routing |
 | 2 | Skip Step 10, mark it as ⬜ "Skipped by user", automatically skip Step 11, and continue to Step 12 |
 | 3 | ❌ Stop the current workflow and display execution summary |
 | 4 | 🔙 Return to the previous workflow step/menu without changing workflow state |
@@ -501,8 +498,8 @@ Rules for the skip path:
 
 - Mark Step 10 status as **⏭️ Skipped**
 - Mark Step 11 status as **⏭️ Skipped (Step 10 skipped)** in the E2E Summary
-- Do not invoke `08-api-test-executor.md`
-- Do not invoke `09-api-test-debugger.md`
+- Do not invoke `test-execution.agent.md`
+- Do not invoke `failure-analysis.agent.md`
 - Continue with Step 12 (Validate REST Compliance) using contract-derived evidence only
 - Set `noRuntimeEvidence: true` in the compliance handoff
 - Step 13 (Analyze Coverage) proceeds normally
@@ -532,7 +529,7 @@ Auto-Skip Rules:
 - Trigger only when Step 10 reports zero failed tests
 - Mark Step 11 status as **⏭️ Skipped (No Failures)**
 - Record skip reason in the E2E Summary
-- Do not invoke `09-api-test-debugger.md`
+- Do not invoke `failure-analysis.agent.md`
 - Continue directly to Step 12 (Validate REST Compliance)
 
 #### Step 11 Execution Rule
@@ -553,7 +550,7 @@ If Step 10 reports one or more failed tests:
 
 Execution Rules:
 
-- Invoke `09-api-test-debugger.md`
+- Invoke `failure-analysis.agent.md`
 - Pass failed execution results and runtime evidence
 - Generate failure analysis findings
 - Generate remediation recommendations
@@ -580,16 +577,16 @@ When running inside E2E mode, the following sub-agent behaviors are modified:
 
 | Sub-Agent | Normal Behavior | E2E Override |
 |------------|------------|------------|
-| `02-openapi-contract-analyzer.md` | Standalone contract fetch with user-facing summary | In Step 1, run endpoint-picker only (module → endpoint). In Step 3 (Swagger source), resolve full request/response contract. Suppress standalone completion text in E2E chaining. |
-| `01-contract-source-selector.md` | Standalone source menu and manual intake | Suppress standalone completion text. Consume selected endpoint context and auto-chain to Step 3 (Swagger source) or Step 4 (Manual source). |
-| `04-api-test-designer.md` | OUTPUT section re-displays API Testing Workflow menu | Skip OUTPUT menu. Auto-chain to Step 6 (Review Test Cases). |
-| `05-api-test-case-reviewer.md` | Action menu with Back | If 100% pass, auto-chain to Step 7. If gaps, show action menu. |
-| `06-api-test-script-generator.md` | OUTPUT re-displays Automation sub-menu | Skip OUTPUT menu. Auto-chain to Step 8 (Review Automation Scripts). |
-| `07-api-test-script-reviewer.md` | Action menu with Back | If 100% pass, auto-chain to Step 9. If gaps, show action menu. |
-| `10-playwright-api-automation-code-reviewer.md` | Compliance/code review menu with Go Back | Skip interactive fix flow. Show compliance findings summary only, then auto-chain to Step 10. |
-| `08-api-test-executor.md` | Post-Execution Next Actions menu | Skip Next Actions menu. Auto-chain to Steps 11/12/13. |
-| `12-api-compliance-reviewer.md` | Standalone REST compliance classification and scoring output | In E2E mode, show summary findings only, then auto-chain to Step 13 (Analyze Coverage). |
-| `11-api-test-coverage-analyzer.md` | Post-Analysis Actions menu | Skip Post-Analysis menu. Proceed to E2E Summary. |
+| `openapi-contract-analyzer.agent.md` | Standalone contract fetch with user-facing summary | In Step 1, run endpoint-picker only (module → endpoint). In Step 3 (Swagger source), resolve full request/response contract. Suppress standalone completion text in E2E chaining. |
+| `contract-source-selector.agent.md` | Standalone source menu and manual intake | Suppress standalone completion text. Consume selected endpoint context and auto-chain to Step 3 (Swagger source) or Step 4 (Manual source). |
+| `test-design.agent.md` | OUTPUT section re-displays API Testing Workflow menu | Skip OUTPUT menu. Auto-chain to Step 6 (Review Test Cases). |
+| `test-case-reviewer.agent.md` | Action menu with Back | If 100% pass, auto-chain to Step 7. If gaps, show action menu. |
+| `automation-script-generator.agent.md` | OUTPUT re-displays Automation sub-menu | Skip OUTPUT menu. Auto-chain to Step 8 (Review Automation Scripts). |
+| `automation-script-reviewer.agent.md` | Action menu with Back | If 100% pass, auto-chain to Step 9. If gaps, show action menu. |
+| `code-reviewer.agent.md` | Compliance/code review menu with Go Back | Skip interactive fix flow. Show compliance findings summary only, then auto-chain to Step 10. |
+| `test-execution.agent.md` | Post-Execution Next Actions menu | Skip Next Actions menu. Auto-chain to Steps 11/12/13. |
+| `rest-compliance-reviewer.agent.md` | Standalone REST compliance classification and scoring output | In E2E mode, show summary findings only, then auto-chain to Step 13 (Analyze Coverage). |
+| `coverage-analyzer.agent.md` | Post-Analysis Actions menu | Skip Post-Analysis menu. Proceed to E2E Summary. |
 
 > **Rule:**  
 > In E2E mode, all confirmation prompts (Section 13 in master instructions) still apply.
@@ -597,36 +594,6 @@ When running inside E2E mode, the following sub-agent behaviors are modified:
 > ✅ The **Test Design Preview and Approval Gate** is mandatory and must hard-stop at **Design Test Cases** until the user selects an approval action.
 >
 > ✅ Only post-completion menus are skipped for auto-chaining.
-
-#### E2E Workflow Summary
-
-Display at workflow completion:
-
-```text
-═══════════════════════════════════════
-
-✅ E2E STLC WORKFLOW COMPLETED
-
-📊 Execution Summary
-
-✅ Step 1  - Select API Endpoint
-✅ Step 2  - Select Contract Source
-✅ Step 3  - Resolve Contract Details
-✅ Step 4  - Analyze Feature / API
-✅ Step 5  - Design Test Cases
-✅ Step 6  - Review Test Cases
-✅ Step 7  - Generate Automation Scripts
-✅ Step 8  - Review Automation Scripts
-✅ Step 9  - Validate Script Quality
-✅ Step 10 - Execute Tests
-✅ Step 11 - Analyze Test Failures
-✅ Step 12 - Validate REST Compliance
-✅ Step 13 - Analyze Coverage
-
-🎉 Workflow execution completed successfully.
-
-═══════════════════════════════════════
-```
 
 #### E2E Auto-Chain Principles
 
@@ -731,13 +698,9 @@ Select an activity:
 |------------|------------|----------------|
 | 1 | Test Design Sub-Menu (Section 2.4) | Analyze request and generate test cases |
 | 2 | Automation Sub-Menu (Section 2.5) | Generate / execute / update automation |
-| 3 | `.github/sub-agents/governance/10-playwright-api-automation-code-reviewer.md` | Standards-based compliance/code review |
-|4| Converage Sub-Menu (section 2.6)| Test COverage Tracebility Analysis|
-|5|Re-Display Section 1 Main Menu| Return to main menu|
-
-**HeadOff:** Analyzer Outputs Structured analysis (Story Summary,RBAC, Business rules). Designer Consumes it to generate test cases.
-
-### 2.3 API Testing Workflow Sub-Menu
+| 3 | `.github/sub-agents/governance/code-reviewer.agent.md` | Standards-based compliance/code review |
+| 4 | Coverage Sub-Menu (Section 2.6) | Test coverage and traceability analysis |
+| 5 | Main Menu (Section 1) | Return to the main menu |
 
 > **Handoff:** Analyzer outputs structured analysis (story summary, RBAC, business rules). Designer consumes it to generate test cases.
 
@@ -805,8 +768,8 @@ When the user selects **API Testing Workflow > Test Design**, display:
 
 | Sub-option | Agent File | Responsibility |
 |------------|------------|----------------|
-| 1-5 | `.github/sub-agents/discovery/02-openapi-contract-analyzer.md` then `.github/sub-agents/discovery/01-contract-source-selector.md` then `.github/sub-agents/design/03-api-test-requirements-analyzer.md` then `.github/sub-agents/design/04-api-test-designer.md` | Select endpoint, select contract source, analyze, present Test Design Preview + Approval Gate (hard-stop), then generate test cases only after action 1 approval |
-| 6 | `.github/sub-agents/design/05-api-test-case-reviewer.md` | Review test case completeness against analysis |
+| 1-5 | `.github/sub-agents/discovery/openapi-contract-analyzer.agent.md` then `.github/sub-agents/discovery/contract-source-selector.agent.md` then `.github/sub-agents/design/requirements-analysis.agent.md` then `.github/sub-agents/design/test-design.agent.md` | Select endpoint, select contract source, analyze, present Test Design Preview + Approval Gate (hard-stop), then generate test cases only after action 1 approval |
+| 6 | `.github/sub-agents/design/test-case-reviewer.agent.md` | Review test case completeness against analysis |
 | 7 | Re-display Section 2.3 API Testing Workflow menu | Return to API Testing Workflow |
 
 For options **1-5**, proceed with endpoint picker first, then Contract Source Selection, then analyzer Test Design Preview + Approval Gate (actions 1-5), then designer using the selected API type as context only when action 1 is selected.
@@ -838,9 +801,9 @@ For options **1-5**, proceed with endpoint picker first, then Contract Source Se
 
 ### Analyzer Prompt Behaviour for Options 1–5 (Mandatory)
 
-1. Run `02-openapi-contract-analyzer.md` in endpoint-picker mode first and capture selected module/endpoint.
-2. Run `01-contract-source-selector.md` and consume its handoff.
-3. If the selected source is Swagger/OpenAPI, run `02-openapi-contract-analyzer.md` for full contract extraction and consume `CONTRACT_RESOLVED_HANDOFF` (or legacy `CONTRACT_HANDOFF`).
+1. Run `openapi-contract-analyzer.agent.md` in endpoint-picker mode first and capture selected module/endpoint.
+2. Run `contract-source-selector.agent.md` and consume its handoff.
+3. If the selected source is Swagger/OpenAPI, run `openapi-contract-analyzer.agent.md` for full contract extraction and consume `CONTRACT_RESOLVED_HANDOFF` (or legacy `CONTRACT_HANDOFF`).
 4. If the selected source is Manual Request & Response Payload, skip OpenAPI contract extraction and continue with collected contract evidence.
 5. Ask endpoint URL selection only when it is still missing from the endpoint-picker or contract-source context.
 6. Ask HTTP method only when it is still missing or ambiguous.
@@ -928,10 +891,10 @@ Display:
 
 | Sub-option | Agent File | Responsibility |
 |------------|------------|----------------|
-| 1 | `.github/sub-agents/automation/06-api-test-script-generator.md` | Generate scripts |
+| 1 | `.github/sub-agents/automation/automation-script-generator.agent.md` | Generate scripts |
 | 2 | Sub-menu (see 2.7 below) | Execute and fix failures |
-| 3 | `.github/sub-agents/automation/06-api-test-script-generator.md` | Update scripts |
-| 4 | `.github/sub-agents/automation/07-api-test-script-reviewer.md` | Review script traceability against test cases |
+| 3 | `.github/sub-agents/automation/automation-script-generator.agent.md` | Update scripts |
+| 4 | `.github/sub-agents/automation/automation-script-reviewer.agent.md` | Review script traceability against test cases |
 | 5 | Re-display Section 2.3 API Testing Workflow menu | Return to API Testing Workflow |
 
 ### Back Navigation
@@ -967,7 +930,7 @@ Display:
 
 | Sub-option | Agent File | Responsibility |
 |------------|------------|----------------|
-| 1 | `.github/sub-agents/governance/11-api-test-coverage-analyzer.md` | Full coverage traceability analysis |
+| 1 | `.github/sub-agents/governance/coverage-analyzer.agent.md` | Full coverage traceability analysis |
 | 2 | Re-display Section 2.3 API Testing Workflow menu | Return to API Testing Workflow |
 
 ---
@@ -982,15 +945,15 @@ When the user selects Automation > Execute and Fix Failures, display:
 📄 Run by Module
 📄 Run Specific Test File (.spec.ts)
 🧪 Dry Run (discover tests without execution)
-↩️ Go Back
+🔙 Go Back
 
 👉 Please choose 1-5
 
 |Sub-option|	Agent File	| Responsibility|
-|1	| .github/sub-agents/automation/08-api-test-executor.md then .github/sub-agents/automation/09-api-test-debugger.md |	Run all specs
-|2	|.github/sub-agents/automation/08-api-test-executor.md then .github/sub-agents/automation/09-api-test-debugger.md |	Run by selected module
-|3	|.github/sub-agents/automation/08-api-test-executor.md then .github/sub-agents/automation/09-api-test-debugger.md	| Run a specific spec file
-|4	|.github/sub-agents/automation/08-api-test-executor.md	|Discover and validate selected tests without executing test bodies or invoking the Debugger
+|1	| .github/sub-agents/automation/test-execution.agent.md then .github/sub-agents/automation/failure-analysis.agent.md |	Run all specs
+|2	|.github/sub-agents/automation/test-execution.agent.md then .github/sub-agents/automation/failure-analysis.agent.md |	Run by selected module
+|3	|.github/sub-agents/automation/test-execution.agent.md then .github/sub-agents/automation/failure-analysis.agent.md	| Run a specific spec file
+|4	|.github/sub-agents/automation/test-execution.agent.md	|Discover and validate selected tests without executing test bodies or invoking the Debugger
 |5	|Re-display Section 2.5 Automation sub-menu	| Return to automation menu
 
 ** Run by Module (Option 2): **  Show module selection, then run all specs under that module path.
@@ -1023,22 +986,22 @@ Format | User says | Action | Routes to | Re-sort
 | --- | --- | --- |
 | "e2e" / "workflow" | Start E2E STLC Workflow directly | Section 2.2 E2E Workflow confirmation |
 | "e2e --trust" / "e2e --auto" | Start E2E in Trust Mode (pre-condition failures logged as warnings instead of blocking, except critical failures like missing auth or unreachable environment) | Section 2.2 E2E Workflow confirmation |
-| "plan for POST /api/..." | Start direct test-case flow with strict missing-input questioning (no assumptions) | `03-api-test-requirements-analyzer.md` then `04-api-test-designer.md` |
-| "run tests/path/file.spec.ts" | Execute a specific test file immediately | `08-api-test-executor.md` |
-| "run @smoke" / "run @regression" | Execute tests by tag directly (bypass Execute & Fix sub-menu). Run: `npx playwright test --grep @<tag> --workers 1`, then show Final Summary Report. | `08-api-test-executor.md` |
-| "review tests/path/file.ts" | Review a specific file against standards | `10-playwright-api-automation-code-reviewer.md` |
-| "script from [plan name/last plan]" | Generate spec + matrix + payload | `06-api-test-script-generator.md` |
-| "dry-run" / "preview" | Show test cases in console WITHOUT writing files | `04-api-test-designer.md` |
-| "diff" / "what changed" | Compare updated plan vs existing spec | `06-api-test-script-generator.md` |
+| "plan for POST /api/..." | Start direct test-case flow with strict missing-input questioning (no assumptions) | `requirements-analysis.agent.md` then `test-design.agent.md` |
+| "run tests/path/file.spec.ts" | Execute a specific test file immediately | `test-execution.agent.md` |
+| "run @smoke" / "run @regression" | Execute tests by tag directly (bypass Execute & Fix sub-menu). Run: `npx playwright test --grep @<tag> --workers 1`, then show Final Summary Report. | `test-execution.agent.md` |
+| "review tests/path/file.ts" | Review a specific file against standards | `code-reviewer.agent.md` |
+| "script from [plan name/last plan]" | Generate spec + matrix + payload | `automation-script-generator.agent.md` |
+| "dry-run" / "preview" | Show test cases in console WITHOUT writing files | `test-design.agent.md` |
+| "diff" / "what changed" | Compare updated plan vs existing spec | `automation-script-generator.agent.md` |
 | "status" | Show list of artifacts generated in current session | See Section 4.1 |
 | "summary" | Show workflow summary: context card, stage table, artifacts | See Section 4.2 |
 | "help" | Show all available commands | See Section 4.3 |
 | "back" | Return to previous step/menu | Re-display current menu |
-| "coverage" | Run full test coverage analysis (all modules) | `11-api-test-coverage-analyzer.md` |
-| "coverage auth-api" | Run coverage for Auth API module only | `11-api-test-coverage-analyzer.md` |
-| "coverage client-api" | Run coverage for Client API module only | `11-api-test-coverage-analyzer.md` |
-| "coverage --orphans" | Show only orphan scripts | `11-api-test-coverage-analyzer.md` |
-| "coverage --gaps" | Show only coverage gaps | `11-api-test-coverage-analyzer.md` |
+| "coverage" | Run full test coverage analysis (all modules) | `coverage-analyzer.agent.md` |
+| "coverage auth-api" | Run coverage for Auth API module only | `coverage-analyzer.agent.md` |
+| "coverage client-api" | Run coverage for Client API module only | `coverage-analyzer.agent.md` |
+| "coverage --orphans" | Show only orphan scripts | `coverage-analyzer.agent.md` |
+| "coverage --gaps" | Show only coverage gaps | `coverage-analyzer.agent.md` |
 | "cancel" | Exit current wizard or E2E workflow | Return to main menu |
 
 ### 4.1 Status Command Output
@@ -1070,16 +1033,15 @@ Display:
 
 📋 Current Context
 
-Format | Field | Value | Re-sort
 | Field | Value |
 |---|---|
 | API Type | [API Type] |
 | Module | [Module] |
 | Endpoint | `[METHOD] /path` |
 | Status | [Current Stage] |
----
+```
 
-## 4.2 Workflow Summary Output
+### Workflow Summary Template
 
 ### Stage Status Table
 
@@ -1154,27 +1116,11 @@ When the user types `help`, display:
 4. Keep workflow modes and quick commands clearly separated.
 5. Ensure the help output is easy to scan and understand.
 
-## 5. BACK NAVIGATION RULE (MANDATORY)
+## 5. BACK NAVIGATION RULE
 
-Every menu, sub-menu, wizard step, and action panel MUST include a visible Go Back option.
+Canonical navigation and action emoji rules are defined in §5.0 below. This section does not define a separate navigation rule set.
 
-## 5.0 Canonical Navigation Vocabulary (SSoT — MANDATORY)
-
-Navigation labels are a closed set. No agent may invent, abbreviate, or suffix them. Enterprise menus must be predictable: the same action always renders with the same emoji and the same words, everywhere.
-
-### Navigation Labels
-
-| Label | Meaning | Where It May Appear |
-|---|---|---|
-| 🔙 Go Back | Return to the parent menu or previous wizard step | Every menu, sub-menu, wizard step, and action panel |
-| 🏠 Home | Return to the Main Menu from any depth | Any menu more than one level below the Main Menu |
-| ❌ Cancel | Abandon the current operation and return to the parent | Confirmation gates and wizards only |
-| 🔎 Search | Filter the current list | Paginated or long selection lists only |
-| 📊 Summary | Show the workflow/session summary | E2E workflow steps and post-execution panels |
-| ❌ Exit | End the session | Main Menu only |
-
-
-## 5.1 Enterprise Emoji Standard (MANDATORY)
+## Enterprise Emoji Standard
 
 Use the same emoji for the same action throughout all menus and workflow screens.
 
@@ -1214,17 +1160,6 @@ Use the same emoji for the same action throughout all menus and workflow screens
 
 Navigation labels are a closed set. No agent may invent, abbreviate, or suffix them. Enterprise menus must be predictable: the same action always renders with the same emoji and the same words, everywhere.
 
-### Canonical Navigation Labels
-
-| Label | Meaning | Where It May Appear |
-|---|---|---|
-| 🔙 Go Back | Return to the parent menu or previous wizard step | Every menu, submenu, wizard step, and action panel |
-| 🏠 Home | Return to the Main Menu from any depth | Any menu more than one level below the Main Menu |
-| ❌ Cancel | Abandon the current operation and return to the parent | Confirmation gates and wizards only |
-| 🔎 Search | Filter the current list | Paginated or long selection lists only |
-| 📊 Summary | Show the workflow/session summary | E2E workflow steps and post-execution panels |
-| ❌ Exit | End the session | Main Menu only |
-
 ### Navigation Rules
 
 1. Every menu, submenu, wizard step, and action panel MUST include a visible **🔙 Go Back** option.
@@ -1234,18 +1169,6 @@ Navigation labels are a closed set. No agent may invent, abbreviate, or suffix t
 5. Use **📊 Summary** for E2E workflow steps and post-execution panels.
 6. Use **❌ Exit** only in the Main Menu.
 7. Do not change the canonical labels, emoji, or their meanings.
-
-
-### Back Navigation Requirements
-
-1. Every menu, sub-menu, wizard step, and action panel MUST provide a visible **🔙 Go Back** option.
-2. **🔙 Go Back** returns to the parent menu or previous wizard step.
-3. **🏠 Home** returns to the Main Menu and is available only when more than one level below it.
-4. **❌ Cancel** abandons the current operation and returns to the parent. It is available only in confirmation gates and wizards.
-5. **📊 Summary** displays the workflow/session summary without triggering generation, execution, or a stage transition.
-6. **❌ Exit** ends the session and is available only in the Main Menu.
-7. Navigation labels and emojis must remain consistent across all workflow screens.
-8. After displaying a summary, restore the exact menu from which the user requested it. Do not automatically return to the Main Menu.
 
 
 ## Prohibited Variants

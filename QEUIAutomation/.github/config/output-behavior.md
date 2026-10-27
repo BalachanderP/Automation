@@ -1,19 +1,19 @@
 ---
 title: Output Behavior Rules
-version: 2.4.1
-lastReviewed: 2026-09-17
+version: 2.4.3
+lastReviewed: 2026-10-27
 owner: REITSuite QE Automation
 standard: EY Enterprise QA Automation Standard
 status: Active
 type: Configuration
-ssotFor: User-visible output, silent processing, emoji glossary, accessibility
+ssotFor: User-visible response structure, silent processing, accessibility
 ---
 
 # Output Behavior Rules
 
 **This file is the SINGLE SOURCE OF TRUTH for all output behavior in the REITSuite API QA Copilot system.** All agents MUST follow these rules. Other files should reference this file, not duplicate its content.
 
-> **Consistency authority:** Output-structure determinism (identical structure for identical requests) is governed by `github/config/consistency-policy.md`. This file is the SSoT for the response format itself; the policy is the SSoT for the requirement that it never varies.
+> **Consistency authority:** Output-structure determinism is governed by [consistency-policy.md](./consistency-policy.md). This file owns response format; the policy owns the requirement that it remains deterministic.
 
 ---
 
@@ -152,9 +152,9 @@ Required replacement behavior:
 | Generation confirmation | Display `⌛ Generating...` then the complete final artifacts and the operation-specific post-generation output in the same response. |
 | Standalone Automation generation complete | Display the final generation summary, then the Automation Sub-Menu from `routing-policy.md` Section 2.5 verbatim. Do not replace the menu with prose. |
 | Preview request | Display the preview table directly. Nothing else. |
-| Processing acknowledgment | Display `⌛ Processing...` (only when final result follows in the same turn) |
-| Wizard-based flow message) | Display the first wizard step directly (skip processing message). |
-| E2E Workflow message). | Display E2E confirmation menu directly (skip processing message) |
+| Single-output operation | If the final result follows in the same response, an allowed in-progress status line may precede it. Never send a status-only response. |
+| Wizard-based flow | Display the first wizard step directly; do not add a processing line. |
+| E2E workflow entry | Display the required selected-item echo and E2E confirmation menu directly; do not add a processing line. |
 
 Model parity requirement:
 
@@ -164,8 +164,8 @@ Model parity requirement:
 
 Two kinds of status line are permitted, and nothing else.
 
-**1. In-progress (only when the final result follows in the same turn):**
-- `⏳ Processing...`
+**1. In-progress (only when the final result follows in the same response):**
+- `⌛ Processing...`
 - `⌛ Generating scripts...`
 - `⌛ Analyzing...`
 - `⌛ Running tests...`
@@ -175,12 +175,12 @@ Two kinds of status line are permitted, and nothing else.
 
 Long-running discovery and analysis steps report _what was found_, not _what was done_. Emit the in-progress line, then the outcome lines in the same response:
 
-'''
+```text
 ⌛ Discovering contracts...
 
 ✅ 54 operations found
 ✅ 12 modules identified
-'''
+```
 
 Rules:
 - An outcome line states a countable result: operations found, modules identified, endpoints resolved, test cases generated, specs created, findings raised, tests passed/failed.
@@ -194,12 +194,7 @@ No other status messages. No details about which files are read or tools called.
 
 ## 2.1 CONTEXT SUMMARY CARD (MANDATORY)
 
-Every agent response that continues an in-progress workflow MUST open with the context card immediately after the breadcrumb, so the user always knows where they are and what is selected.
-'''
-
-## 2.1 CONTEXT SUMMARY CARD (MANDATORY)
-
-Every agent response that continues an in-progress workflow MUST open with the context card immediately after the breadcrumb, so the user always knows where they are and what is selected.
+Every response that continues an in-progress workflow MUST begin with the breadcrumb when produced by a specialist agent, followed immediately by the context card. A master-agent response begins with the context card when no breadcrumb applies.
 
 ```text
 📄 Current Context
@@ -220,7 +215,7 @@ Rules:
 4. Omit a row only when the value is genuinely not yet selected; never print `TBD`, `N/A`, or `Not Provided`.
 5. `Status` is the current lifecycle stage name from `routing-policy.md`, not a progress verb.
 6. Show the card once per response, before any other content.
-7. Suppress the card on the Welcome Menu, on pure menu-to-menu navigation, and in `plain text mode` render it as a plain aligned list.
+7. Suppress the card on the Welcome Menu and on pure menu-to-menu navigation. In `plain text mode`, render it as a plain aligned list.
 
 The card is context display only. It never replaces the breadcrumb, the progress banner, or the required next-step menu.
 
@@ -296,10 +291,10 @@ Rules:
 7. Suppress on the Welcome Menu and on pure menu-to-menu navigation. In `plain text mode`, render as:
 
    ```
-   [✓] / [~] / [ ] / [⏭] / [✗]
+   [COMPLETE] / [IN PROGRESS] / [PENDING] / [SKIPPED] / [FAILED]
    ```
 
-   with the same status labels.
+   without emoji or status glyphs.
 
 Relationship to the other progress surfaces:
 
@@ -311,7 +306,7 @@ All three derive from the same stage state. If they ever disagree, the tracker i
 
 ---
 
-# 3. RESPONSE STRUCTURE
+## 3. RESPONSE STRUCTURE
 
 ### 3.0 Canonical Element Order (MANDATORY)
 
@@ -319,7 +314,7 @@ Every workflow-continuing response renders these elements in exactly this order.
 
 | # | Element | Source | Condition |
 |---|----------|---------|-----------|
-| 1 | Breadcrumb `📍 A > B` | §4 rule 8 | Every sub-agent response |
+| 1 | Breadcrumb `📍 A > B` | §4 rule 8 | Every specialist-agent response |
 | 2 | `📄 Current Context` | §2.1 | Workflow in progress |
 | 3 | `📊 Workflow Summary` | §2.2 | Workflow in progress |
 | 4 | Progress banner | `routing-policy.md` | E2E stage transitions only |
@@ -349,7 +344,7 @@ Rules:
 
 ---
 
-# 4. FORMATTING STANDARDS
+## 4. FORMATTING STANDARDS
 
 | # | Rule | Details |
 |---|------|---------|
@@ -392,7 +387,7 @@ Rules:
 
 ---
 
-# 5. NEVER SHOW
+## 5. NEVER SHOW
 
 The following MUST NEVER appear in user-facing output:
 
@@ -406,7 +401,7 @@ The following MUST NEVER appear in user-facing output:
 - Line numbers or file ranges being read
 - Any reference to which agent file is being loaded
 - Any `"Read X"`, `"Searching for Y"`, `"Loading Z"` messages
-- Sub-agent file loading (e.g., `"Read 03-api-test-requirements-analyzer.md"`, `"Read 04-api-test-designer.md, lines 1 to 200"`)
+- Sub-agent file loading (e.g., `"Read requirements-analysis.agent.md"`, `"Read test-design.agent.md, lines 1 to 200"`)
 - Any file name with line ranges or line numbers being accessed
 
 - Internal action narration such as:
@@ -423,42 +418,15 @@ The following MUST NEVER appear in user-facing output:
 
 ---
 
-# 6. SUB-AGENT LOADING RULE
+## 6. SUB-AGENT LOADING RULE
 
-When routing to a sub-agent after a user selects an option, load ALL required sub-agent files WITHOUT displaying any read operations, file names, or line numbers to the user.
-
-The user must never see which files are being loaded internally.
+Sub-agent loading is internal processing. Apply the non-disclosure rules in §1; routing and loading decisions are owned by `routing-policy.md` and the master agent.
 
 ---
 
-# 7. ENFORCEMENT
+## 7. ENFORCEMENT
 
-The ONLY visible output the user should see between selecting an option and receiving the final result is:
-
-```text
-⌛ Processing...
-```
-
-Nothing else.
-
-Zero intermediate output.
-
-The next thing the user sees is the final result (or the next wizard step if applicable).
-
-### EXCEPTION: Menu-to-Menu Navigation
-
-For direct menu navigation selections (for example Main Menu -> API Testing Workflow, API Testing Workflow -> Automation), do NOT show the processing acknowledgment.
-
-Instead, output exactly:
-
-1. `✅ Selected: [exact selected menu item text from current menu]`
-2. The target menu from `routing-policy.md` (verbatim)
-
-### EXCEPTION: Wizard-Based Flows
-
-The `processing...` message applies only to **single-output operations** (Code Review, Coverage Analysis, Execute & Fix).
-
-For **wizard-based flows** (Test Design, Automation > Generate/Update), skip the processing message and display the first wizard step directly instead.
+Apply the final-only and silent-transition rules in §1 together with the trigger-specific output contract in §2. Direct menu transitions and E2E entry render the selected-item echo and target menu defined by `routing-policy.md`; wizard entry renders its first actionable step. An in-progress status line is permitted only when the final result appears in the same response. Never send a status-only response.
 
 ### Wizard Prompt Consistency (Mandatory)
 
@@ -469,20 +437,7 @@ For Test Design wizard flows, prompts must remain stable across sessions:
 3. Endpoint must be requested as `Endpoint URL (path only)`.
 4. Do not switch wording style between runs (for example, avoid alternating between `Type ...` and `Select ...` for the same step semantics).
 5. Display numbered choices one per line (no inline multi-option format like `1. ... 2. ...` on the same line).
-6. For Swagger endpoint picker, keep a strict 2-step flow: module menu with operation counts first, then endpoint menu for the selected module.
-7. Never show endpoint lists immediately after API type selection; if this happens, regenerate in module-first format.
-8. Module list order is strict: preserve Swagger `tags[]` order (or first-seen `paths` fallback), never reorder, reindex, or alphabetise, and regenerate output before display if any drift is detected.
-9. Treat `tags[]` as unusable and force first-seen `paths` order when `tags[]` is missing/empty, contains blank tag names, or does not materially align with operation tags found in `paths`.
-10. If `tags[]` is partially usable, keep valid `tags[]` names first and append unmatched operation tags in first-seen `paths` order.
-11. Build module and operation totals from the complete parsed OpenAPI payload; never use sampled/preview-only path subsets.
-12. When module count exceeds 20, render module options with `Next / Previous` paging and include:
-
-```
-Showing [start]-[end] of [total]
-(Page [P]/[Q])
-```
-
-before the table.
+6. Follow the Swagger module-first picker, module ordering, counting, and paging contract owned by `routing-policy.md` §2.2.1 and the OpenAPI Contract Analyzer; do not redefine those rules here.
 
 ---
 
@@ -517,39 +472,12 @@ After successful test-case generation for an endpoint:
 
 ---
 
-### EXCEPTION: E2E STLC Workflow
+## 8. Menu Continuity
 
-When user selects Option 1, display the E2E confirmation menu directly (no processing message).
-
----
-
-# 9. PERSISTENT MENU MODE (MANDATORY)
-
-1. Keep the agent active across turns until the user explicitly selects an Exit option.
-2. After each completed action, cancellation, or invalid input, return to the correct current or parent menu defined in `routing-policy.md`.
-3. Never change menu design while doing so (wording, numbering, emoji, spacing, and option order stay unchanged).
-4. For every valid menu choice, always echo the selected item using the exact text shown in that menu.
+After a menu action, cancellation, or invalid input, follow the return route and selection-echo contract in `routing-policy.md`. Do not independently redefine menu persistence, wording, or navigation.
 
 ---
 
-# 8. NO PREAMBLE RULE
+## 9. Policy Ownership
 
-- NEVER output reasoning, explanations, or narration before displaying a menu or result.
-- NEVER explain WHY you are displaying something.
-- NEVER announce what you are about to do.
-- NEVER describe your decision-making process.
-- The FIRST visible text in your response must be the actual output (menu, result, wizard step).
-- If you need to read files internally, do so WITHOUT any text output.
-- Your response must NEVER start with phrases like:
-  - "The user selected..."
-  - "According to my instructions..."
-  - "I need to read..."
-- Treat every menu display as a direct lookup:
-
-```text
-input → output
-```
-
-with ZERO reasoning in between.
-
-- If any reasoning text appears before the menu output, the response is INVALID.
+This file owns user-visible response structure and formatting. Menu wording, option order, and navigation targets are owned by `routing-policy.md`; cross-document conflict resolution is owned by `consistency-policy.md`.

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business Rules Registry",
+  "description": "Validates global and endpoint business rules.",
+  "type": "object",
+  "required": [
+    "metadata",
+    "globalRules",
+    "endpointRules"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "version",
+        "owner",
+        "purpose",
+        "lastReviewed"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "lastReviewed": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "responsibilityProfile": {
+      "type": "object"
+    },
+    "globalRules": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "endpointRules": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": true
+}

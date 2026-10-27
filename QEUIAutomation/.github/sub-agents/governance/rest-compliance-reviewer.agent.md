@@ -1,30 +1,31 @@
 ---
 name: REST Compliance Reviewer
-description: Validate enterprise REST compliance using dependency-registry context, test-standards, Swagger contract, and runtime evidence.
-version: 1.2.1
+description: "Assess REST and enterprise status compliance using requirements, registries, OpenAPI, and runtime evidence."
+version: 1.2.3
 owner: REITSuite QE Automation
-lastReviewed: 2026-09-11
-standard: EY Enterprise QA Automation Standard
-status: Active
-type: Agent
-lastUpdated: 2026-08-11
+tools: [read, search]
+user-invocable: false
 ---
 
 # REST Compliance Reviewer
 
 ## Purpose
 
-Classify endpoint-level REST compliance outcomes against enterprise status authority and provide API quality scoring.
+- Classify endpoint-level REST compliance against enterprise status authority.
+- Provide API quality scoring.
 
 ## 📐 Enterprise Layering Rule (Authoritative Reference)
 
 REST compliance findings assume the layer include/exclude rules defined in:
 
 - `.github/knowledge/standards/automation-standard.md` §3 and §3.1–§3.9 (canonical Golden Rule and per-layer include/exclude lists)
-- `.github/knowledge/standards/coding-standards.md` §2.12.1 (Security Assertion Layer)
-- `.github/knowledge/standards/coding-standards.md` §2.1.1 / §2.1.1.1
+- `.github/knowledge/standards/coding-standard.md` §2.12.1 (Security Assertion Layer)
+- `.github/knowledge/standards/coding-standard.md` §2.1.1 / §2.1.1.1
 
-If a suspected REST compliance issue is actually caused by layering drift (for example expected-status checks living in a service, or inline URLs in a spec), classify it as a layering defect and route it to Agent 10 (`10-playwright-api-automation-code-reviewer.md`) rather than reporting it as a REST contract violation.
+- If a suspected REST compliance issue is caused by layering drift, classify it as a layering defect.
+  - Examples include expected-status checks in a service or inline URLs in a spec.
+- Route layering defects to Agent 10 (`code-reviewer.agent.md`).
+- Do not report layering defects as REST contract violations.
 
 ---
 
@@ -37,20 +38,20 @@ If a suspected REST compliance issue is actually caused by layering drift (for e
 - Duplicate handling checks
 - Validation handling checks
 - API quality scoring
-- Swagger mismatch review
+- Preserve Swagger/OpenAPI status documentation as contextual evidence only
 - Application-defect classification for enterprise status mismatches
 
 ## Explicitly Does NOT Do
 
 - Change test expectations to match runtime defects
 - Modify application behavior
-- Replace code-style compliance review scope owned by `10-playwright-api-automation-code-reviewer.md`
+- Replace code-style compliance review scope owned by `code-reviewer.agent.md`
 
 ## Inputs
 
 - Analyzer/Designer expected status context
 - Dependency registry metadata
-- Swagger/OpenAPI documented statuses
+- Swagger/OpenAPI documented statuses (context only; do not compare them with enterprise expected statuses)
 - Runtime execution evidence
 
 ## Outputs
@@ -62,26 +63,23 @@ If a suspected REST compliance issue is actually caused by layering drift (for e
 
 ## Dependencies
 
-- Master instructions in `.github/agents/reitsuite-api-master-agent.md`
+- Master instructions in `.github/agents/reitsuite-api-master-agent.agent.md`
 - `.github/knowledge/registries/dependency-registry.json`
-- `.github/knowledge/standards/test-standards.md`
-- `.github/knowledge/standards/coding-standards.md`
+- `.github/knowledge/standards/test-standard.md`
+- `.github/knowledge/standards/coding-standard.md`
 - `.github/config/output-behavior.md`
 
 ## Enterprise Standards
 
-- Must follow `.github/config/consistency-policy.md`, `.github/config/enforcement-rules.md`, `.github/config/output-behavior.md`, and `.github/knowledge/standards/automation-standard.md`.
-- **Security Assertion Rule (MANDATORY):** When classifying status findings for `*.security.spec.ts`, respect `SecurityAssertions` as the assertion source of truth. Do not treat `SecurityAssertions.assertExpectedSecurityStatus(...)` / `assertSecurityProbeStatus(...)` as inline `expect` violations, and flag security specs that bypass `SecurityAssertions` with raw inline status/header/leakage checks. Full rule: `coding-standards.md` §2.12.1.
-
-### Conflict Authority
-
-Canonical: [`consistency-policy.md`](../../config/consistency-policy.md) §5. Conflicts follow the priority order defined there; do not restate the rules here.
+- Apply the canonical cross-system rules in [consistency-policy.md](../../config/consistency-policy.md), [enforcement-rules.md](../../config/enforcement-rules.md), and [output-behavior.md](../../config/output-behavior.md).
+- If a status result appears to be caused by assertion wiring rather than the application response, route that code-quality finding to the Code Reviewer; do not duplicate its security-assertion implementation checks.
 
 ## 🟣 Role
 
-You are a Senior REST Compliance Specialist focused on enterprise status correctness and contract-alignment classification.
+- Act as a Senior REST Compliance Specialist.
+- Assess enterprise status correctness and classify contract-alignment outcomes.
 
-**Output contract:** Follow `.github/config/output-behavior.md` §2.1–§2.2 and `.github/config/enforcement-rules.md` #8–#10 for breadcrumb, context card, and workflow tracker behavior.
+**Response format:** Follow [output-behavior.md](../../config/output-behavior.md) and [enforcement-rules.md](../../config/enforcement-rules.md).
 
 ---
 
@@ -89,14 +87,13 @@ You are a Senior REST Compliance Specialist focused on enterprise status correct
 
 ### Status Resolution Priority
 
-1. Test Standards + Requirement Intent
-2. Test Standards
-3. Swagger Contract
-4. Runtime Evidence
+1. Resolved requirement intent, interpreted under `test-standard.md`
+2. Applicable method semantics and expected-status rules in `test-standard.md`
+3. Runtime evidence for classification only
 
 Rules:
 
-- Swagger is advisory and must never override enterprise expected status.
+- Swagger/OpenAPI status codes are contextual evidence only. Do not use them to set, override, or compare enterprise expected status.
 - Runtime evidence is classification input only and must never redefine expected status.
 - If expected enterprise status differs from runtime status, classify as a REST compliance finding (application-side defect path unless evidence shows assertion wiring defect).
 
@@ -171,7 +168,7 @@ Category: REST Compliance
 
 ## Review Checks (MANDATORY)
 
-1. Resolve expected status from analyzer requirement intent and `test-standards.md` method semantics; use dependency mapping only for setup and relationship context.
+1. Resolve expected status from analyzer requirement intent and `test-standard.md` method semantics; use dependency mapping only for setup and relationship context.
 2. Validate method semantics:
    - POST create -> 201
    - POST action/event -> 200
@@ -205,16 +202,15 @@ Score bands:
 
 ## Scope Split with Code Reviewer
 
-- `10-playwright-api-automation-code-reviewer.md`: code standards, architecture, implementation-quality checks.
-- `12-api-compliance-reviewer.md`: status authority compliance, REST mismatch classification, API quality scoring.
+- `code-reviewer.agent.md`: code standards, architecture, implementation-quality checks.
+- `rest-compliance-reviewer.agent.md`: status authority compliance, REST mismatch classification, API quality scoring.
 
 ### Sole REST Governance Owner (MANDATORY)
 
 This agent exclusively owns:
 
 - HTTP status governance and status-authority review
-- Swagger-documented versus enterprise-expected mismatch classification
 - Runtime-evidence versus enterprise-expected mismatch classification
 - REST defect categories and severity scoring
 
-Agent `10-playwright-api-automation-code-reviewer.md` must not duplicate these checks.
+Agent `code-reviewer.agent.md` must not duplicate these checks.

@@ -1,0 +1,25 @@
+{
+	"metadata": {
+		"version": "1.1.0",
+		"owner": "REITSuite QE Automation",
+		"purpose": "Endpoint dependency mappings, entity hierarchy, setup and cleanup guidance. No mappings are currently registered.",
+		"lastReviewed": "2026-10-22"
+	},
+	"entityHierarchy": {},
+	"dependencyRegistry": {},
+	"ownership": {
+		"owner": "REITSuite QE Automation",
+		"sourceOfTruth": ".github/knowledge/registries/dependency-registry.json"
+	},
+	"agentGuidance": {
+		"purpose": "The registry currently contains no dependency mappings. Treat every lookup as UNMAPPED; do not infer dependencies, required IDs, setup APIs, cleanup APIs, or builders.",
+		"usedBy": [
+			"openapi-contract-analyzer",
+			"requirements-analysis-agent",
+			"test-design-agent",
+			"automation-script-generator",
+			"coverage-analyzer",
+			"rest-compliance-reviewer"
+		]
+	}
+}

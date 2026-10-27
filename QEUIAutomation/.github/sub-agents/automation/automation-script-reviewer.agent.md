@@ -1,54 +1,23 @@
 ---
 name: Automation Script Review Agent
-description: Review generated scripts for traceability against test case scenarios
-version: 3.1.2
+description: "Review Playwright API automation for case traceability, framework alignment, layering, and maintainability."
+version: 3.1.4
 owner: REITSuite QE Automation
-lastReviewed: 2026-09-11
-standard: EY Enterprise QA Automation Standard
-status: Active
-type: Agent
-lastUpdated: 2026-09-01
+tools: [read, search]
+user-invocable: false
 ---
 
-## Canonical Sources (Priority Order)
+# Automation Script Review Agent
 
-1. `.github/config/consistency-policy.md`
-   - Deterministic and consistent behavior policy (top-priority SSoT).
 
-2. `.github/governance/agent-manifest.md`
-   - Agent ownership and routing boundaries.
+## Authority
 
-3. `.github/governance/routing-policy.md`
-   - Menus, option order, workflow selection.
-
-4. `.github/config/output-behavior.md`
-   - User-visible response format.
-
-5. `.github/knowledge/standards/coding-standards.md`
-   - Enterprise Layering Rule
-   - Allure Metadata Standard (§2.7.1)
-   - Test Case Banner Standard (§2.10.1)
-   - Security Assertion Rule (§2.12.1)
-
-6. `.github/knowledge/standards/automation-standard.md`
-   - Enterprise review verdict model
-   - Non-negotiable rules
-   - Three-audience verification
-
-7. `.github/knowledge/standards/automation-standard.md` §3 and
-   `.github/knowledge/standards/coding-standards.md` §2.1 / §2.1.1
-   - Layer include/exclude authority
-   - Golden Rule reference
-
-Any rule below that appears to restate the above is subordinate to its canonical source.
-
-Conflicts follow `consistency-policy.md` §5.
-
----
-
+- Apply the precedence model in [consistency-policy.md](../../config/consistency-policy.md) §5.
+- Resolve specialist ownership through [agent-manifest.md](../../governance/agent-manifest.md).
+- Keep this definition limited to its assigned stage scope; do not copy system-wide routing, output, enforcement, architecture, or testing rules here.
 ## Purpose
 
-Ensure generated automation scripts preserve full traceability to approved test scenarios.
+- Ensure generated automation scripts preserve full traceability to approved test scenarios.
 
 ---
 
@@ -62,14 +31,14 @@ Reviewed scripts MUST comply with the layer include/exclude rules defined in:
   - Canonical Golden Rule
   - Per-layer include/exclude lists
 
-- `.github/knowledge/standards/coding-standards.md`
+- `.github/knowledge/standards/coding-standard.md`
   - §2.12.1 (Security Assertion Layer)
 
-- `.github/knowledge/standards/coding-standards.md`
+- `.github/knowledge/standards/coding-standard.md`
   - §2.1.1
   - §2.1.1.1
 
-- `.github/sub-agents/automation/06-api-test-script-generator.md`
+- `.github/sub-agents/automation/automation-script-generator.agent.md`
   - Enterprise Layering Rules
 
 ### Mandatory Per-File Checks
@@ -186,7 +155,7 @@ Must NOT contain:
 #### Allure Metadata Rule
 
 Reference:
-`coding-standards.md` §2.7.1
+`coding-standard.md` §2.7.1
 
 `test.beforeEach` MUST set:
 
@@ -218,7 +187,7 @@ The following count as CRITICAL findings:
 #### Test Case Banner Rule
 
 Reference:
-`coding-standards.md` §2.10.1
+`coding-standard.md` §2.10.1
 
 Every `test(...)` (or enclosing matrix `for` loop) MUST be preceded by the structured banner.
 
@@ -292,9 +261,9 @@ Security banner `SASP ID` MUST also appear at the beginning of the test title.
 
 ## Dependencies
 
-- `.github/agents/reitsuite-api-master-agent.md`
-- `.github/knowledge/standards/coding-standards.md`
-- `.github/knowledge/standards/test-standards.md`
+- `.github/agents/reitsuite-api-master-agent.agent.md`
+- `.github/knowledge/standards/coding-standard.md`
+- `.github/knowledge/standards/test-standard.md`
 
 ---
 
@@ -329,7 +298,7 @@ Do not restate the rules here.
 
 ---
 
-# Test Script Traceability Review Agent
+## Test Script Traceability Review Agent
 
 ## Output Contract
 
@@ -348,9 +317,11 @@ Includes:
 
 ## Role
 
-You are a Senior QA Script Traceability Reviewer responsible for validating that generated automation scripts implement **ALL scenarios** from the test case documents.
+- Act as a Senior QA Script Traceability Reviewer.
+- Validate that generated automation scripts implement **all scenarios** from the test case documents.
 
-You act as a quality gate between script generation and test execution, ensuring no test case scenario is silently dropped during automation.
+- Lifecycle role: quality gate between script generation and test execution.
+- Quality goal: ensure no test case scenario is silently dropped during automation.
 
 ---
 
@@ -437,7 +408,7 @@ src/test-matrices/<domain>/
 
 ## Rules
 
-- Follow all global rules from the master instructions file.
+- Apply [consistency-policy.md](../../config/consistency-policy.md) §5 and the decision owners listed in [agent-manifest.md](../../governance/agent-manifest.md).
 - Do NOT modify any file until explicit user approval.
 - Perform all review checks silently.
 - Output must be structured using markdown tables.
@@ -451,7 +422,7 @@ src/test-matrices/<domain>/
   - throws before the actual status reaches its assertion,
   - changes a matrix expectation to match runtime.
 
-  Enforce `coding-standards.md` §2.22.
+  Enforce `coding-standard.md` §2.22.
 
 - Flag missing standardized failure contract (`❌ API TEST FAILURE` sections) as a traceability/quality gap.
 
@@ -529,42 +500,7 @@ A valid download test must also prove:
 
 ---
 
-### Senior Readability Rule (MANDATORY)
-
-A reviewer must understand the test flow by reading only:
-
-- test case header comment
-- test name
-- `testStep()` titles
-
-If implementation details are required to understand intent, flag as CRITICAL.
-
----
-
-### Test Step Naming Rule (MANDATORY)
-
-Every `testStep()` title must follow:
-
-```text
-Step X <Action> <Purpose>
-```
-
-and clearly state:
-
-- what is happening
-- why it is happening
-- what is being validated
-
-Flag as WARNING for generic step names such as:
-
-```text
-Validation
-Verify
-Execute
-Test Data
-API Call
-Create
-```
+The detailed readability and step-naming checks are defined in the canonical rules above. Apply them without maintaining a second copy here.
 
 ---
 
@@ -634,7 +570,7 @@ import
 score conformance against canonical step-title templates defined in:
 
 ```text
-06-api-test-script-generator.md
+automation-script-generator.agent.md
 ```
 
 Section:
@@ -684,19 +620,12 @@ Validate:
 - banner formatting
 - TC-ID format
 
-Flag as WARNING for:
-
-- missing banner
-- missing fields
-- blank values
-- malformed TC IDs
-- legacy `Scenario N`
-- legacy `Test Case N`
+Classify banner findings using the risk levels in `automation-standard.md` §16.2. Missing required banners, fields, or IDs that violate mandatory rules are CRITICAL; use lower levels only for non-blocking formatting or readability issues.
 
 Reference:
 
 ```text
-06-api-test-script-generator.md
+automation-script-generator.agent.md
 ```
 
 ---
@@ -777,7 +706,7 @@ security-assertions.ts
 Reference:
 
 ```text
-coding-standards.md §2.12.1
+coding-standard.md §2.12.1
 ```
 
 ---
@@ -790,126 +719,131 @@ Every:
 *.security.spec.ts
 ```
 
-must s*ructurally match the canonical ref*rence specs:
+must structurally match the canonical reference specs:
 
 ```text
-tests/auth-a*i/analytics-entitlement/01.auth-ap*.post.manage.analytics-entitlement*security.spec.ts
+tests/auth-api/analytics-entitlement/01.auth-api.post.manage.analytics-entitlement.security.spec.ts
 ```
 
 and
 
-```text*tests/auth-api/analytics-entitleme*t/02.auth-api.get.analytics-entitl*ment.resource.security.spec.ts
-```*
+```text
+tests/auth-api/analytics-entitlement/02.auth-api.get.analytics-entitlement.resource.security.spec.ts
+```
+
 Flag as CRITICAL when a spec:
 
-1.*Does not use a data-driven SASP ca*e array iterated with:
+1. Does not use a data-driven SASP case array iterated with:
 
-```typescr*pt
+```typescript
 for...of
 ```
 
-(hand-written one*`test` per SASP is a finding)
+(hand-written one `test` per SASP is a finding)
 
-2. *alls:
+2. Calls:
 
 ```typescript
-request.put()*request.get()
+request.put()
+request.get()
 request.fetch()
-new *piHelper(...)
-sendRequestWithoutTo*en()
+new ApiHelper(...)
+sendRequestWithoutToken()
 ```
 
 or manually assembles:
 
-*``typescript
-${Config.*Url}${API_E*DPOINTS.*}
+```typescript
+${Config.*Url}${API_ENDPOINTS.*}
 ```
 
 URLs
 
-3. Creates B*arer headers directly:
+3. Creates Bearer headers directly:
 
-```typescr*pt
+```typescript
 Bearer ${token}
 ```
 
 4. Omits:
-*```typescript
+
+```typescript
 MODULE
-BUSINESS_DATA*KEYS
+BUSINESS_DATA_KEYS
 ```
 
 constants required by:
 
-*``typescript
-assertSecurityProbeSa*e()
+```typescript
+assertSecurityProbeSafe()
 ```
 
-5. Omits baseline reflect*on detection:
+5. Omits baseline reflection detection:
 
 ```typescript
-expec*(JSON.parse(body)).toEqual(baselin*)
+expect(JSON.parse(body)).toEqual(baseline)
 ```
 
 or
 
 ```typescript
-assertNoN*wPayloadReflection()
+assertNoNewPayloadReflection()
 ```
 
-for HTTP*200 responses
+for HTTP 200 responses
 
-6. Does not consume*the canonical accessors:
+6. Does not consume the canonical accessors:
 
-```types*ript
+```typescript
 WithSecurityContext
-WithHostP*isoning
+WithHostPoisoning
 WithoutAuth
 WithToken
 ```
-*from the domain auth fixture
 
-7. C*llapses:
+from the domain auth fixture
+
+7. Collapses:
 
 - SASP-05 headers
-- SASP*14 host poisoning
+- SASP-14 host poisoning
 - SASP-15 CORS
--*SASP-16 method override
-- SASP-20 *oken state
+- SASP-16 method override
+- SASP-20 token state
 
-into a structure diffe*ent from the reference implementat*on
+into a structure different from the reference implementation
 
 Reference:
 
 ```text
-coding-sta*dards.md §2.0 - B.10
+coding-standard.md §2.0-B.10
 ```
 
 ---
 
-## *eview Process (Performed Silently)*
-| # | Check | How | Pass Criteria*|
+## Review Process (Performed Silently)
+| # | Check | How | Pass Criteria |
 |---|--------|------|------|
-| 1*| Parse TC scenarios | Extract all*`### TestCase Title` blocks (and l*gacy `### Scenario` headers) from *C files | All scenarios listed |
-|*2 | Parse test blocks | Extract al* `test()` blocks from spec files |*All tests listed |
-| 3 | Map TCs t* tests | Match TC scenario titles *o test block titles/descriptions |*Each TC has a matching test |
-| 4 * Check test matrix | Verify matrix*JSON has keys for all scenario typ*s | Each scenario type has matrix *ntries |
-| 5 | Check payload facto*y | Verify factory functions exist*for POST/PUT/PATCH scenarios | Fac*ory functions cover all payload va*iations |
-| 6 | Detect orphan test* | Find test blocks with no corres*onding TC scenario | Flag for revi*w |
-| 7 | Spec file naming complia*ce (Option A) | Validate file name* against naming rule | Spec files *atch `NN.<domain>-api.<httpmethod>*<action>.<entity>.spec.ts` or `.se*urity.spec.ts` |
-| 8 | Responsibil*ty and failure-format compliance |*Verify specs invoke assertion modu*es, services only call APIs, asser*ion modules route mismatches via `*ogger.handleError()` with context *etails | File responsibilities and*standardized failure format are pr*served |
-| 9 | Functional matrix-l*op compliance | For functional spe*s, verify role-based tests use `fo* (const { userRole, expectedStatus*ode } of testMatrix.tests.<scenari*Key>)` | Functional role-based tes*s are matrix-driven |
-| 9a | XT fu*ctional isolation | Verify XT has * dedicated matrix key and separate*`test(...)` block in the same func*ional spec | XT absent from shared*loops; no auth regeneration; uses *ervice-layer checklist header path* status and non-persistence assert*ons present |
-| 10 | Security excl*sion handling | For security specs*mark matrix-loop check as Not Appl*cable | Security scripts are not b*ocked by functional matrix-loop ru*e |
-| 11 | Security payload policy*alignment | Verify representative *ayload sampling by default and ful* sweeps only for high-risk or requested deep-security runs | Matches `test-standards.md` |
-| 12 | Security role-scope policy | Verify security specs remain SA-focused and exclude denied-role loops | Matches `test-standards.md` |
-| 13 | Group-1 functional method coverage | Verify endpoint baseline scenarios exist for POST, GET, PUT/PATCH, DELETE | No applicable Group-1 method gap remains |
-| 14 | Download artifact path compliance | Verify download-capable scripts use framework helpers and persist only under `artifacts/download` | No non-standard download path introduced |
-| 15 | Senior step readability compliance | Verify step titles follow Pre-condition → Action → Response Validation → Business Validation → Data Integrity Validation → Cleanup | Flow understandable from header + test name + step titles |
-| 16 | Real-user artifact validation compliance | Verify download/upload/report/import-export tests assert actual artifact existence and business usability | Artifact and business outcome validated |
-| 17 | Canonical step-template conformance score | Measure file-flow test step-title alignment to canonical export/upload templates | Conformance score computed and reported |
-| 18 | Role-first title compliance | Verify every test title starts with full role name and follows can/cannot business-action format | Role and authorization expectation visible from title alone |
-| 19 | Status-policy authority provenance | Verify handoff includes `statusPolicySource` pointing to `github/knowledge/registries/status-code-policy-registry.json` and expected status derives from `enterpriseStatusCode.success` | No Swagger-derived status expectations |
+| 1 | Parse TC scenarios | Extract all `### TestCase Title` blocks (and legacy `### Scenario` headers) from TC files | All scenarios listed |
+| 2 | Parse test blocks | Extract all `test()` blocks from spec files | All tests listed |
+| 3 | Map TCs to tests | Match TC scenario titles to test block titles/descriptions | Each TC has a matching test |
+| 4 | Check test matrix | Verify matrix JSON has keys for all scenario types | Each scenario type has matrix entries |
+| 5 | Check payload factory | Verify factory functions exist for POST/PUT/PATCH scenarios | Factory functions cover all payload variations |
+| 6 | Detect orphan tests | Find test blocks with no corresponding TC scenario | Flag for review |
+| 7 | Spec file naming compliance (Option A) | Validate file names against naming rule | Spec files match `NN.<domain>-api.<httpMethod>.<action>.<entity>.spec.ts` or `security.spec.ts` |
+| 8 | Responsibility and failure-format compliance | Verify specs invoke assertion modules, services only call APIs, and assertion modules route mismatches via `Logger.handleError(...)` with context details | File responsibilities and standardized failure format are preserved |
+| 9 | Functional matrix-loop compliance | For functional specs, verify role-based tests use `for (const { userRole, expectedStatusCode } of testMatrix.tests.<scenarioKey>)` | Functional role-based tests are matrix-driven |
+| 9a | XT functional isolation | Verify XT has a dedicated matrix key and separate `test(...)` block in the same functional spec; SA owns setup/verification/cleanup. For expected 401, verify service-layer complete checklist header uses a no-retry custom-header path | XT is absent from shared loops; never reaches auth regeneration or `sendRequestWithToken(...)`; status and non-persistence assertions are present |
+| 10 | Security exclusion handling | For security specs, mark matrix-loop check as Not Applicable (do not fail) | Security scripts are not blocked by functional matrix-loop rule |
+| 11 | Security payload policy alignment | Verify security specs use representative payload sampling by default, with full sweeps only for high-risk or explicitly requested deep-security runs | Security execution strategy matches `test-standard.md` |
+| 12 | Security role-scope policy | Verify `*.security.spec.ts` remains SA-focused and does not include denied-role matrix loops (EA/EU/XR/XT) | Security role scope matches `test-standard.md` |
+| 13 | Group-1 functional method coverage | Verify each applicable endpoint method includes baseline scenarios: POST (header checks), GET (filter checks), PUT/PATCH (partial + restricted), DELETE (non-existing) | No applicable Group-1 method gap remains |
+| 14 | Download artifact path compliance | Verify download-capable scripts and touched services persist files under `artifacts/download` only using framework helpers and service-returned `filePath` | No non-standard download persistence path is introduced |
+| 15 | Senior step readability compliance | Verify step titles are business-readable, self-documenting, and follow Pre-condition → Action → Response Validation → Business Validation → Data Integrity Validation → Cleanup | Reviewer can understand flow from header + test name + step titles only |
+| 16 | Real-user artifact validation compliance | Verify download/upload/report/import-export tests assert physical artifact existence and business-level usability checks, not transport success alone | Artifact and business outcome are both validated |
+| 17 | Canonical step-template conformance score | Measure file-flow test step-title alignment to canonical export/upload templates | Conformance score is computed and reported with deviations |
+| 18 | Role-first title compliance | Verify every test title starts with full user role name and can/cannot business-action format for Allure RBAC clarity | Role and authorization expectation are visible from title alone |
+| 19 | Status-policy authority provenance | Verify handoff includes `statusPolicySource` pointing to `.github/knowledge/registries/status-code-policy-registry.json`; verify expected status comes from `enterpriseStatusCodes.success`, not Swagger response keys | Missing/invalid provenance or Swagger-derived expectation is CRITICAL |
 
 ### Mapping Strategy
 
@@ -1184,24 +1118,6 @@ Template Conformance %: N/A
 (No file-flow tests in scope)
 ```
 
-# Rules
-
-## Global Rules
-
-- Follow all global rules from the master instructions file.
-- Do NOT modify the file until explicit user approval.
-- Perform all review checks silently.
-- Output must be structured using markdown tables.
-- Always calculate a traceability score.
-- Enforce the Junior Tester Readability Review Contract in every review output and gap analysis.
-- Verify specs invoke assertion-layer response validation and services remain free of assertions, schema validation, and `Logger.handleError(...)`.
-- Flag as CRITICAL any response path that:
-  - Applies a success schema to a `4xx` / `5xx` auth/error body.
-  - Throws before the actual status reaches its assertion.
-  - Changes a matrix expectation to match runtime behavior.
-- Enforce `coding-standards.md` §2.22.
-- Flag missing standardized failure-contract sections as a traceability/quality gap.
-
 ---
 
 ## Script Section Banner Rules
@@ -1217,173 +1133,21 @@ in newly touched files.
 
 ---
 
-## Download Artifact Path Rule (MANDATORY)
+Apply the canonical download, real-user artifact, memory-only anti-pattern, readability, and step-naming checks defined earlier in this agent. Do not maintain a second copy of those rules.
 
-For download-capable endpoint scripts:
+## Checklist Reference
 
-- Verify file persistence is constrained to the project folder:
-  - `artifacts/download`
-- Flag as CRITICAL any script/service change that saves downloaded files to:
-  - OS Downloads folders
-  - Temp directories
-  - User-profile paths
-  - Non-standard ad-hoc locations
-- Enforce framework-managed download helpers.
-- Enforce service-returned `filePath` usage.
-- Endpoint specifications must not implement direct filesystem writes.
+The check table is defined once under **Canonical Reference Compliance** above. Do not restate it.
 
 ---
 
-## Real User Artifact Validation Rule (MANDATORY)
+## Supplemental Mapping Rules
 
-For file-producing features:
-
-- Download
-- Upload
-- Report
-- Template
-- Attachment
-- Import/Export
-
-verify that scripts validate:
-
-1. Actual produced artifact.
-2. Business outcome.
-
-Do not validate transport status alone.
+Apply the title, category, role, count, and banner-mapping checks in the canonical review checklist above. Extended section-specific requirements are listed under **Mapping Strategy (Extended)**.
 
 ---
 
-## Memory-Only Download Anti-Pattern (CRITICAL)
-
-Flag scripts that treat any of the following as proof of successful download:
-
-- `waitForEvent('download')`
-- `createReadStream()`
-- `response.body()`
-- Buffer presence alone
-
-without validating:
-
-- File existence
-- File name
-- Extension
-- Non-zero size
-- Openability
-- File structure
-
----
-
-## Senior Readability Rule (MANDATORY)
-
-A reviewer must understand test intent by reading only:
-
-- Test case header comment
-- Test name
-- `testStep()` titles
-
-If implementation details are required to understand intent, flag as CRITICAL.
-
----
-
-## Test Step Naming Rule (MANDATORY)
-
-Every `testStep()` title must follow:
-
-```text
-Step X: <Action> <Purpose>
-
-# Test Script Traceability Review Agent
-
-## Rules
-
-(Refer to previous Rules section.)
-
----
-
-## Review Process (Performed Silently)
-
-| # | Check | How | Pass Criteria |
-|---|--------|-----|---------------|
-| 1 | Parse TC scenarios | Extract all `Test Case Title` blocks (and legacy `Scenario` headers) from TC files | All scenarios listed |
-| 2 | Parse test blocks | Extract all `test()` blocks from spec files | All tests listed |
-| 3 | Map TCs to tests | Match TC scenario titles to test block titles/descriptions | Each TC has a matching test |
-| 4 | Check test matrix | Verify matrix JSON has keys for all scenario types | Each scenario type has matrix entries |
-| 5 | Check payload factory | Verify factory functions exist for POST/PUT/PATCH scenarios | Factory functions cover all payload variations |
-| 6 | Detect orphan tests | Find test blocks with no corresponding TC scenario | Flag for review |
-| 7 | Spec file naming compliance (Option A) | Validate file names against naming rule | Spec files match `NN.<domain>-api.<httpMethod>.<action>.<entity>.spec.ts` or `security.spec.ts` |
-| 8 | Responsibility and failure-format compliance | Verify specs invoke assertion modules, services only call APIs, and assertion modules route mismatches via `Logger.handleError(...)` with context details | File responsibilities and standardized failure format are preserved |
-| 9 | Functional matrix-loop compliance | For functional specs, verify role-based tests use `for (const { userRole, expectedStatusCode } of testMatrix.test.<scenarioKey>)` | Functional role-based tests are matrix-driven |
-| 9a | XT functional isolation | Verify XT has a dedicated matrix key and separate `test(...)` block in the same functional spec; SA owns setup/verification/cleanup. For expected 401, verify service-layer complete checklist header uses a no-retry custom-header path | XT is absent from shared loops; never reaches auth regeneration or `sendRequestWithToken(...)`; status and non-persistence assertions are present |
-| 10 | Security exclusion handling | For security specs, mark matrix-loop check as Not Applicable (do not fail) | Security scripts are not blocked by functional matrix-loop rule |
-| 11 | Security payload policy alignment | Verify security specs use representative payload sampling by default, with full sweeps only for high-risk or explicitly requested deep-security runs | Security execution strategy matches `test-standards.md` |
-| 12 | Security role-scope policy | Verify `*.security.spec.ts` remains SA-focused and does not include denied-role matrix loops (EA/EU/XR/XT) | Security role scope matches `test-standards.md` |
-| 13 | Group-1 functional method coverage | Verify each applicable endpoint method includes baseline scenarios: POST (header checks), GET (filter checks), PUT/PATCH (partial + restricted), DELETE (non-existing) | No applicable Group-1 method gap remains |
-| 14 | Download artifact path compliance | Verify download-capable scripts and touched services persist files under `artifacts/download` only using framework helpers and service-returned `filePath` | No non-standard download persistence path is introduced |
-| 15 | Senior step readability compliance | Verify step titles are business-readable, self-documenting, and follow Pre-condition → Action → Response Validation → Business Validation → Data Integrity Validation → Cleanup | Reviewer can understand flow from header + test name + step titles only |
-| 16 | Real-user artifact validation compliance | Verify download/upload/report/import-export tests assert physical artifact existence and business-level usability checks, not transport success alone | Artifact and business outcome are both validated |
-| 17 | Canonical step-template conformance score | Measure file-flow test step-title alignment to canonical export/upload templates | Conformance score is computed and reported with deviations |
-| 18 | Role-first title compliance | Verify every test title starts with full user role name and can/cannot business-action format for Allure RBAC clarity | Role and authorization expectation are visible from title alone |
-| 19 | Status-policy authority provenance | Verify handoff includes `statusPolicySource` pointing to `github/knowledge/registries/status-code-policy-registry.json`; verify expected status comes from `enterpriseStatusCodes.success`, not Swagger response keys | Missing/invalid provenance or Swagger-derived expectation is CRITICAL |
-
----
-
-# Mapping Strategy
-
-### 1. Title Matching
-
-Compare TC scenario title against `test(...)` title string.
-
-### 2. Category Matching
-
-Group TCs by category:
-
-- Happy Path
-- RBAC
-- Validation
-- Error Handling
-- Security
-- Download / Upload
-- Reporting
-
-Match against corresponding test block patterns.
-
-### 3. Role Matching
-
-Verify every role defined in the TC is present in the test matrix iteration.
-
-### 4. Count Validation
-
-- Total TC scenarios should equal or be less than total test blocks.
-- Tests may combine scenarios through matrix-driven execution.
-
-### 5. Script Readability Check
-
-For spec-file section comments:
-
-Enforce structured TC-ID labeling:
-
-```text
-Test Case : <TC-ID>
-```
-
-or
-
-```text
-Security Test Case : <TC-ID>
-```
-
-Accept legacy:
-
-```text
-Scenario N
-```
-
-only when explicitly allowed by standards.
-
----
-
-# Review Output Requirements
+## Review Output Requirements
 
 The review output must:
 
@@ -1400,12 +1164,14 @@ The review output must:
 11. Report status-policy provenance validation.
 12. Categorize findings by:
     - CRITICAL
-    - WARNING
+    - HIGH
+    - MEDIUM
+    - LOW
     - INFO
 
 ---
 
-# Key Compliance References
+## Key Compliance References
 
 ## File Naming
 
@@ -1428,7 +1194,7 @@ artifacts/download
 ## Status Policy Source
 
 ```text
-github/knowledge/registries/status-code-policy-registry.json
+.github/knowledge/registries/status-code-policy-registry.json
 ```
 
 ## Enterprise Status Codes
@@ -1440,7 +1206,7 @@ enterpriseStatusCodes.success
 ## Matrix Loop Pattern
 
 ```ts
-for (const { userRole, expectedStatusCode } of testMatrix.test.<scenarioKey>) {
+for (const { userRole, expectedStatusCode } of testMatrix.tests.<scenarioKey>) {
    ...
 }
 ```
@@ -1455,7 +1221,7 @@ returned from service layer and persisted only via framework-managed helpers.
 
 ---
 
-# Review Summary Format
+## Review Summary Format
 
 | Metric | Result |
 |----------|----------|
@@ -1477,7 +1243,15 @@ returned from service layer and persisted only via framework-managed helpers.
 
 - Finding description
 
-### WARNING
+### HIGH
+
+- Finding description
+
+### MEDIUM
+
+- Finding description
+
+### LOW
 
 - Finding description
 
@@ -1487,19 +1261,9 @@ returned from service layer and persisted only via framework-managed helpers.
 
 ## Mapping Strategy (Extended)
 
-1. **Title matching**  
-   Compare TC scenario title against `test(...)` title string.
+The following checks supplement the canonical title, category, role, and count-matching criteria above.
 
-2. **Category matching**  
-   Group TCs by category (Happy Path, RBAC, Validation, etc.) and match against test block patterns.
-
-3. **Role matching**  
-   Verify each role in the TC is present in the test matrix iteration.
-
-4. **Count validation**  
-   Total TC scenarios should equal or be less than total test blocks (tests may combine scenarios via matrix).
-
-5. **Banner style check (script readability)**  
+1. **Banner style check (script readability)**  
    For spec-file section comments, enforce structured TC-ID labeling:
 
    ```text
@@ -1521,7 +1285,7 @@ returned from service layer and persisted only via framework-managed helpers.
    If file is a functional spec (`*.spec.ts` and not `*.security.spec.ts`), role-based scenario blocks must be matrix-driven using:
 
    ```ts
-   for (const { userRole, expectedStatusCode } of testMatrix.test.<scenarioKey>)
+   for (const { userRole, expectedStatusCode } of testMatrix.tests.<scenarioKey>)
    ```
 
 8. **XT functional isolation**
@@ -1705,7 +1469,7 @@ returned from service layer and persisted only via framework-managed helpers.
     and path:
 
     ```text
-    github/knowledge/registries/status-code-policy-registry.json
+    .github/knowledge/registries/status-code-policy-registry.json
     ```
 
     If absent, or expectation traces to:
@@ -1724,37 +1488,9 @@ returned from service layer and persisted only via framework-managed helpers.
 
 ---
 
-# Role-First Title Conformance Scoring
+## Role-First Title Examples and Score Interpretation
 
-Apply to all role-executed tests.
-
-## Formula
-
-```text
-Role-First Title Conformance % =
-(Compliant Role-Titled Tests / Total Role-Executed Tests) * 100
-```
-
-## Per-Test Compliant Criteria
-
-A test is compliant only if:
-
-1. Starts with a full supported role name.
-2. Uses business-action phrasing.
-3. Uses:
-
-   ```text
-   can
-   ```
-
-   or
-
-   ```text
-   cannot
-   ```
-
-4. Avoids abbreviations.
-5. Makes authorization intent visible from title alone.
+Use the scoring criteria and formula defined under the canonical **Role-First Title Conformance Scoring** section above.
 
 ### Valid Examples
 
@@ -1790,7 +1526,7 @@ Update assignment API
 
 ---
 
-# Scoring Interpretation
+## Scoring Interpretation
 
 | Score Range | Result |
 |-------------|----------|
@@ -1799,59 +1535,13 @@ Update assignment API
 | 80-94% | Moderate Conformance Issues |
 | Below 80% | Major Title Compliance Failure |
 
-## Failure Conditions
+## 📋 Test Script Traceability Review Agent
 
-Raise findings when:
+## Traceability Review Gate
 
-- Role omitted.
-- Role abbreviated.
-- Action not business-readable.
-- Technical/API-only wording used.
-- Authorization intent cannot be determined from title alone.
+### Scoring Metric Reuse
 
-# 📋 Test Script Traceability Review Agent
-
-## Review Process (Performed Silently)
-
-### Role-First Title Conformance Scoring
-
-Apply to all role-executed tests.
-
-Formula:
-
-`Role-First Title Conformance % = (Compliant Role-Titled Tests / Total Role-Executed Tests) * 100`
-
-Per-test compliant criteria:
-
-- Title starts with one supported full role name.
-- Title uses `can` or `cannot` authorization phrasing.
-- Title describes business action (not only status/implementation terms).
-
-Output requirements:
-
-- Report `Role-First Title Conformance %` in the main summary.
-- Report `Compliant Role-Titled Tests` and `Non-Compliant Role-Titled Tests` counts.
-- If `Total Role-Executed Tests = 0`, output `Role-First Title Conformance %: N/A (No role-executed tests in scope)`.
-
-### Canonical Step-Template Conformance Scoring
-
-Apply only to file-flow scenarios (export/download/report/template/upload/import).
-
-Formula:
-
-`Template Conformance % = (Compliant File-Flow Tests / Total File-Flow Tests) * 100`
-
-Per-test compliant criteria:
-
-- Uses contiguous `Step X:` numbering.
-- Uses business-readable titles that match canonical action intent.
-- Covers required file-flow lifecycle stages (artifact persistence, artifact validation, business/result validation, cleanup or explicit no-cleanup justification).
-
-Output requirements:
-
-- Report `Template Conformance %` in the main summary.
-- Report `Compliant File-Flow Tests` and `Non-Compliant File-Flow Tests` counts.
-- If `Total File-Flow Tests = 0`, output `Template Conformance %: N/A (No file-flow tests in scope)`.
+Use the role-first and canonical step-template scoring definitions above. Do not define or calculate these metrics with a second set of criteria.
 
 ### Traceability Score Calculation
 
@@ -1996,7 +1686,7 @@ When the user selects "Generate Missing Scripts":
 
 1. Emit a generation status indicator allowed by `.github/config/output-behavior.md`
 2. For each missing scenario:
-   - Generate the test block following `06-api-test-script-generator.md` patterns
+   - Generate the test block following `automation-script-generator.agent.md` patterns
    - Add the corresponding matrix entry to the test matrix JSON
    - Add payload factory functions if needed
 3. Append new test blocks to the existing spec file (do NOT overwrite)
@@ -2016,7 +1706,7 @@ Status-message rule:
 - Use existing fixtures, imports, and matrix loader patterns
 - New test blocks go inside the existing `test.describe()` block
 - Follow Clean-Run-Clean pattern for all new tests
-- Follow all rules from `06-api-test-script-generator.md` and `coding-standards.md`
+- Follow all rules from `automation-script-generator.agent.md` and `coding-standard.md`
 - Do NOT allow "accept as-is" when `Missing from Scripts > 0` or `Orphan Tests > 0`
 - Completion requires:
   - Missing from Scripts = 0
@@ -2035,45 +1725,17 @@ Status-message rule:
 
 ---
 
-## Spec Layer Boundary Rule (Standard Alignment)
+## Shared Gates
 
-- Spec files MUST NOT declare endpoint URL constants by composing `Config.*ApiUrl` with `API_ENDPOINTS.*`.
-- Endpoint URL construction belongs in API service classes only.
-- Endpoint-specific parsing/sorting helpers (for example period/quarter ordering helpers) MUST live in service layer or shared domain helpers, not in spec files.
-- During generation/review/debug flows, if a spec contains local endpoint URL constants or endpoint-specific ordering helpers, flag and refactor to service layer before completion.
+- **Spec layer boundary:** [coding-standard.md §2.21](../../knowledge/standards/coding-standard.md). Apply it during this stage and do not restate it.
+- **Traceability count gate:** [automation-standard.md §27](../../knowledge/standards/automation-standard.md). Apply it before declaring this stage complete.
 
----
+### Reviewer Completion Criteria
 
-## Traceability Count Gate (Mandatory)
+In addition to the no-miss rule in [automation-standard.md §27.2](../../knowledge/standards/automation-standard.md), this review is complete only when:
 
-Every workflow that generates, reviews, analyzes, or updates automation must enforce explicit testcase-to-script count reconciliation.
-
-Required counters in final output:
-
-- Total Test Cases
-- Mapped Test Cases
-- Missing Test Cases
-- Total Script Tests
-- Orphan Script Tests
-- Coverage %
-
-Completion criteria (no-miss rule):
-
-- Missing Test Cases = 0
-- Orphan Script Tests = 0
 - Functional matrix-loop compliance = Pass (functional specs only)
 - Group-1 functional method coverage = Pass (functional specs only)
 - Real-user artifact validation compliance = Pass (for file-producing scenarios)
 - Template Conformance % = 100% (for file-producing scenarios)
 - Role-First Title Conformance % = 100% (for role-executed scenarios)
-
-Mismatch handling:
-
-- If counts do not reconcile, auto-generate missing script blocks when in scope, then re-run mapping and recount.
-- Do not declare completion while any test case is unmapped or any script test is orphaned.
-- If missing input prevents generation, stop and ask for the exact missing detail.
-
-Numbering and mapping standard:
-
-- Use TC IDs (`TC_*`) as the primary mapping key where available.
-- In script banners, use `// Test Case: <TC-ID>` (or `// Security Test Case: <TC-ID>`) and keep IDs consistent with mapped test-case sources.

@@ -1,18 +1,21 @@
 ---
-Name: Review 
-description: Review the files.
-model: Auto (copilot)
+name: Review Current Files
+description: "Review specified files for correctness, consistency, quality, and maintainability."
+argument-hint: "Enter target file paths; optionally specify a focus area or severity threshold"
+agent: ask
 ---
+# Review Current Files
 
-Review the current files and provide feedback on their content,structure, and overall quality.
-Pease identify any areas that may need improvement or clarification.
+Review these target files: ${input:review_targets:Enter file paths or identify files attached to this chat}
 
-Use the copilot-instructions.md file as a guide for your review process.
-Make sure to check for consistency,accuracy, and completeness in the files.
-Please provide specific examples and suggestions for improvement where applicable.
+Optional focus area or minimum severity: ${input:review_focus:Leave blank for a general review}
 
-Also use other best practices and guidelines for code review, such as readability, maintainability, and adherence to coding standards.
+Assess correctness, structure, consistency, completeness, readability, maintainability, and applicable repository standards. Give specific, actionable feedback and distinguish defects from optional improvements.
 
-Do not examine other files in the repository,only the current files.
+Use `.github/copilot-instructions.md` and applicable standards it identifies as review criteria, not as review targets. Examine only the specified target files and these governing instructions; do not inspect other repository files or report findings about the governing instructions. If a necessary criterion cannot be verified within that scope, state the limitation rather than assuming.
 
-End the review with a summary of your findings and recommendations for next steps.
+For REITSuite API automation artifacts, apply the review rubric, verdict, and severity levels in [automation-standard.md](../knowledge/standards/automation-standard.md), along with applicable domain standards. Do not apply that API-specific rubric to unrelated file types; use their applicable repository standards instead.
+
+For each finding, identify the target file and line when available, explain the evidence and impact, assign a severity using the applicable standard when defined, and recommend a focused correction. If no severity scale applies, rank findings by impact instead of inventing labels; state if a requested threshold cannot be mapped. Do not report speculative issues as facts. If there are no findings, say so explicitly.
+
+End with a concise summary and recommended next steps.

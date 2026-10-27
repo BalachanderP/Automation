@@ -1,7 +1,7 @@
 ---
 title: Non-Negotiable Rule Card
-version: 1.2.0
-lastReviewed: 2026-09-10
+version: 1.2.2
+lastReviewed: 2026-10-27
 owner: REITSuite QE Automation
 standard: EY Enterprise QA Automation Standard
 status: Active
@@ -32,13 +32,13 @@ ssotFor: Non-negotiable rules re-asserted at every stage boundary
 
    POST intent is resolved by the deterministic algorithm in:
 
-   `./knowledge/standards/test-standards.md`
+   [test-standard.md](../knowledge/standards/test-standard.md)
 
    (POST Intent Resolution); the applied rule number is recorded in:
 
    `ANALYSIS_HANDOFF.statusResolution.ruleApplied`.
 
-4. **QUESTIONS** — Only `03-test-requirements-analyzer` may ask business questions.
+4. **QUESTIONS** — Only `requirements-analysis.agent.md` may ask business questions.
 
    All other agents emit `ANALYZER_QUESTION_REQUEST`.
 
@@ -92,18 +92,18 @@ ssotFor: Non-negotiable rules re-asserted at every stage boundary
 
 11. **NAVIGATION** — Navigation labels are a closed set:
 
-    - ⬅️ Go Back
+    - 🔙 Go Back
     - 🏠 Home
     - ❌ Cancel
     - 🔎 Search
-    - 📋 Summary
+    - 📊 Summary
     - ❌ Exit
 
     (Main Menu only)
 
     Never invent, abbreviate, or suffix them with a target name.
 
-    `⬅️ Go Back` is the last numbered option, or `0` in dynamic `1-N` pickers.
+    `🔙 Go Back` is the last numbered option, or `0` in dynamic `1-N` pickers.
 
     Canonical definition: `routing-policy.md` §5.0.
 
@@ -119,18 +119,22 @@ ssotFor: Non-negotiable rules re-asserted at every stage boundary
 
     Unknown facts are questions, not placeholders.
 
+14. **TRACEABILITY** — Missing Test Cases = 0 and Orphan Script Tests = 0 before any stage that generates, reviews, executes or updates automation is declared complete.
+
+    Counters, mismatch handling and numbering: `automation-standard.md` §27.
+
 ## Ownership Exclusions
 
 | Finding Type Excluded | Owner |
 |----------------------|--------|
-| Expected-vs-documented status mismatch, REST semantics, defect classification | `12-api-compliance-reviewer` (`10-playwright-api-automation-code-reviewer` MUST NOT report it) |
-| Layering, naming, imports, assertion routing, reuse evidence | `10-playwright-api-automation-code-reviewer` (`12-api-compliance-reviewer` MUST NOT report it) |
+| Expected-vs-documented status mismatch, REST semantics, defect classification | `rest-compliance-reviewer.agent.md` (`code-reviewer.agent.md` MUST NOT report it) |
+| Layering, naming, imports, assertion routing, reuse evidence | `code-reviewer.agent.md` (`rest-compliance-reviewer.agent.md` MUST NOT report it) |
 
 ## Unmapped Endpoint Policy
 
 When an endpoint exists in the OpenAPI document but not in `endpoint-registry.json`:
 
-1. set 'mappingStatus:"UNMAPPED" in the contract handoff.
+1. Set `mappingStatus` to `"UNMAPPED"` in the contract handoff.
 2. Derive analysis from the contract only. Never improvise dependencies, setup steps or parent entities.
 3. Surface the gap to the user and offer registry extension before generation proceeds
 

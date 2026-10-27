@@ -1,7 +1,7 @@
 ---
 title: Test Knowledge Base & Generation Standards
-version: 2.5.0
-lastReviewed: 2026-09-10
+version: 2.5.2
+lastReviewed: 2026-10-27
 owner: REITSuite QE Automation
 standard: EY Enterprise QA Automation Standard
 status: Active
@@ -9,15 +9,15 @@ type: Knowledge
 ssotFor: Functional/security coverage, status semantics, POST intent resolution, test-case format
 ---
 
-# REITSuite API Test – Knowledge Base & Generation Standards
+# Test Knowledge Base & Generation Standards
 
 This file contains test case generation rules, test matrix format, SASP security framework, and reference patterns used by the REITSuite API Test Agent for producing test cases and scripts.
 
-For project architecture details, see: `architecture.md`
+For project architecture details, see [architecture.md](../architecture/architecture.md).
 
-For coding patterns and implementation standards, see: `coding-standards.md`
+For coding patterns and implementation standards, see [coding-standard.md](./coding-standard.md).
 
-For execution commands, see: `08-api-test-executor.md`
+For execution commands, see [test-execution.agent.md](../../sub-agents/automation/test-execution.agent.md).
 
 ---
 
@@ -161,14 +161,13 @@ For cross-agent handoffs, coverage scoring, and review gating, normalise these c
 
 - Steps 1–19 above are design-time detail.
 - Cross-agent contracts (`ANALYSIS_HANDOFF.validationCoverage`) MUST use category IDs 1–13 only.
-- Catrgory 13
-     - File import and Export Validation is a conditional category and MUST be included when endpoint behavior supports upload,download,import or export flows even though it is not a standalone line in the 19 - step sequence.
+- Category 13 (File Import and Export Validation) is conditional. Include it when endpoint behavior supports upload, download, import, or export flows, even though it is not a standalone step in the 19-step sequence.
 
 ---
 
 ### Mandatory Endpoint Design Output
 
-Endpoint deliverables must include the 25-section format defined by the Test Design Agent:
+Endpoint deliverables must include the required items defined in the Test Design Agent's output format. The following are content areas, not a numbered section count:
 
 - Endpoint summary
 - Schema summary
@@ -298,7 +297,7 @@ ANALYZER_QUESTION_REQUEST
 to:
 
 ```text
-03-test-requirements-analyzer
+requirements-analysis.agent.md
 ```
 
 with:
@@ -326,7 +325,7 @@ A POST expectation without a recorded `ruleApplied` is a **CRITICAL review findi
 
 ---
 
-# TEST CASES GENERATION RULES
+## TEST CASES GENERATION RULES
 
 ## ✅ Validation Taxonomy Authority (Mandatory)
 
@@ -349,10 +348,10 @@ Analyzer, Designer, Reviewer, and this standard use a single normalized validati
 7. Boundary Validation
 8. Duplicate and Conflict
 9. CRUD Functional Validation
-10. Response COntract Validation
+10. Response Contract Validation
 11. Header and Content-Type Validation
-13. API Security Validation
-14. File Import and Export Validation
+12. API Security Validation
+13. File Import and Export Validation
 
 ### Mapping: 19-Step Checklist → 13 Canonical Categories
 
@@ -513,13 +512,14 @@ Never display:
 ## Related Files
 ## Source Contracts
 ## Agent Findings
+```
 
 The document must focus only on the test case itself.
 
 #### Required Output Structure
 
 ```markdown
-# <Module> — Test Plan
+# <Module> - Test Plan
 
 ## Module
 <Module Name>
@@ -651,31 +651,19 @@ Every step must include:
 
 ---
 
-### Detailed Test Case Style (MANDATORY)
-
-- Test steps must be explicit and executable.
-- Avoid high-level summaries as substitutes for execution instructions.
-- Each step should be independently verifiable.
-- Expected results must align directly with the corresponding step.
-- Use deterministic test data wherever possible.
-- Include cleanup guidance when state is modified.
-- Business outcomes must be stated separately from technical outcomes.
-
 ---
 
 ### Automation Guidance Standards
 
-Automation notes should include:
+In user-facing test plans, automation notes describe components by type only, not implementation identifiers:
 
-- Reusable service methods
-- Assertion-layer APIs
-- Required test data setup
+- Reusable API service capability
+- Payload/data setup and required fixtures
+- Assertion responsibilities
 - Cleanup operations
-- Role mappings
-- Matrix references used by automation
-- Deterministic execution considerations
+- Role behavior and deterministic execution considerations
 
-Do not embed implementation-specific code outside designated automation sections.
+Do not include class or method names, file names, repository paths, matrix references, tags, agent names, or workflow details in user-facing plans. Keep implementation-specific references in internal automation artifacts, not in this output.
 
 ---
 
@@ -757,7 +745,7 @@ All generated functional and security test cases must follow the same long-form 
 
 #### Required Section Order Per Test Case
 
-1. `# <Module> — Test Plan`
+1. `# <Module> - Test Plan`
 2. `## Module`
 3. `## Test Case Title`
 4. `## Test Case ID`
@@ -830,13 +818,13 @@ Include:
 - Post Conditions must explicitly state:
   - cleanup outcome
   - non-mutation expectations for rejected actions
-- Automation Notes must identify reusable framework components:
+- Automation Notes must identify reusable framework component types:
   - service
-  - payload
-  - assertion
+  - payload builder
+  - assertion layer
   - fixture
 
-and avoid implementation ambiguity.
+without exposing implementation identifiers or internal repository details.
 
 ---
 
@@ -1043,7 +1031,7 @@ Functional and security coverage remain separate deliverables at all times.
 
 ---
 
-# TEST MATRIX FORMAT
+## TEST MATRIX FORMAT
 
 ### File Location
 
@@ -1116,7 +1104,7 @@ src/test-matrices/<domain>-test-matrices/<matrix-name>.json
 
 ---
 
-# SASP SECURITY FRAMEWORK
+## SASP SECURITY FRAMEWORK
 
 ## Section 3: Core Tests (SASP-01 to SASP-14)
 
@@ -1415,7 +1403,7 @@ security-assertions.ts
 Reference:
 
 ```text
-coding-standards.md
+coding-standard.md
 §2.12.1
 ```
 
@@ -1495,7 +1483,7 @@ Examples:
 
 ---
 
-# REFERENCE TEST CASES
+## REFERENCE TEST CASES
 
 | Domain | Reference | Key Patterns |
 |----------|----------|----------|
@@ -1507,7 +1495,7 @@ Examples:
 
 For:
 
-- Zod response-shape patterns → see `coding-standards.md` Section 2.22
+- Zod response-shape patterns → see `coding-standard.md` Section 2.22
 - Cross-agent policy synchronization → see:
   - `.github/config/consistency-policy.md`
   - `.github/config/enforcement-rules.md`

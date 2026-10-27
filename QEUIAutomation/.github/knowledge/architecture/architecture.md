@@ -1,39 +1,41 @@
 ---
-title: Project Architecture Reference
-version: 2.2.1[cite: 2]
-lastReviewed: 2026-08-05[cite: 2]
-owner: REITSUITE QE Automation[cite: 2]
-standard: EY Enterprise QA Automation Standard[cite: 2]
-status: Active[cite: 2]
-type: Knowledge[cite: 2]
-ssotFor: Project structure, folder ownership, path aliases, dependency hierarchy, module detection[cite: 2]
+title: REITSuite API Automation Architecture
+version: 2.2.4
+lastReviewed: 2026-10-27
+owner: REITSUITE QE Automation
+standard: EY Enterprise QA Automation Standard
+status: Active
+type: Knowledge
+ssotFor: Project structure, folder ownership, path aliases, dependency hierarchy, module detection
 ---
 
-# 1 -- PROJECT ARCHITECTURE REFERENCE[cite: 2]
+# 1. REITSuite API Automation Architecture
 
-## Governance Rules (Mandatory)[cite: 2]
+## Governance Rules (Mandatory)
 
-* Keep technology version references synchronized with `package.json`[cite: 2].
-* If a version in this file differs from `package.json`, `package.json` is authoritative[cite: 2].
-* Do not create new top-level folders under the repository root unless explicitly approved[cite: 2].
-* Place new artifacts only within existing approved top-level folders[cite: 2].
+This document describes the intended REITSuite API automation project rooted at `playwright-api/`. It does not describe the separate `QEUIAutomation` UI checkout.
 
-## 1.1 Technology Stack[cite: 2]
+* Treat the target API project's own `package.json` and `tsconfig.json` as authoritative for installed dependencies, versions, and aliases. The `QEUIAutomation` manifests are not sources for the API project profile.
+* Keep new API project artifacts within the approved folders shown below; do not create new top-level folders without approval.
 
-| Layer | Technology |
+## 1.1 Technology Stack
+
+The following describes the intended API project toolchain. Verify actual package presence and versions against that project's manifests; this document does not pin versions.
+
+| Layer | Intended technology or approach |
 | :--- | :--- |
-| Test Framework | Playwright Test (`@playwright/test ^1.62.1`)[cite: 2] |
-| Language | TypeScript - 5x (strict mode)[cite: 2] |
-| API Client | Playwright `APIRequestContext` (headless HTTP)[cite: 2] |
-| Reporting | Allure (`allure-playwright ^3.7`)[cite: 2] |
-| Linting | ESLint 10 + `eslint-plugin-playwright` + `eslint-plugin-prettier`[cite: 2] |
-| Formatting | Prettier[cite: 2] |
-| Secrets | Azure Key Vault (`@azure/keyvault-secrets`)[cite: 2] |
-| Test Data | JSON test matrices + TypeScript payload factories + `@faker-js/faker`[cite: 2] |
-| Schema Validation | Zod (`zod ^4.x`)[cite: 2] |
-| CI | GitHub Actions[cite: 2] |
+| Test Framework | Playwright Test |
+| Language | TypeScript (strict mode) |
+| API Client | Playwright `APIRequestContext` |
+| Reporting | Allure |
+| Linting | ESLint with Playwright and Prettier plugins |
+| Formatting | Prettier |
+| Secrets | Azure Key Vault |
+| Test Data | JSON test matrices, TypeScript payload factories, and Faker |
+| Schema Validation | Zod |
+| CI | GitHub Actions |
 
-## 1.2 Folder Structure[cite: 2]
+## 1.2 Folder Structure
 
 ```text
 playwright-api/
@@ -50,27 +52,28 @@ playwright-api/
 |   |   |-- api/               # request, response, token-builders, validation, security helpers
 |   |   |-- auth/              # token/auth state helpers
 |   |   |-- infra/             # key vault, storage, connection, file helpers
-|   |   |-- payload/           # typed payload factories + test-accounts.json
-|   |   |-- test-matrices/     # JSON matrix data + loader + matrix-paths
-|   |-- tests/
-|   |   |-- auth-api/<feature-folder>/      # functional + *.security.spec.ts together by feature
-|   |   |-- client-api/<feature-folder>/    # functional + *.security.spec.ts together by feature
-|   |   |-- reit-api/<feature-folder>/      # reit domain specs
-|   |   |-- report-api/
-|   |   |-- trial-balance-api/
-|   |   |-- test-cases/
-|   |       |-- auth-api-test-cases/{functional,security}/
-|   |       |-- client-api-test-cases/{functional,security}/
-|   |       |-- reit-api-test-cases/         # legacy naming still present in current repo
+|   |-- payload/               # typed payload factories + test-accounts.json
+|   |-- test-matrices/         # JSON matrix data + loader + matrix-paths
+|-- tests/
+|   |-- auth-api/<feature-folder>/      # functional + *.security.spec.ts together by feature
+|   |-- client-api/<feature-folder>/    # functional + *.security.spec.ts together by feature
+|   |-- reit-api/<feature-folder>/      # reit domain specs
+|   |-- report-api/
+|   |-- trial-balance-api/
+|   |-- test-cases/
+|       |-- auth-api-test-cases/{functional,security}/
+|       |-- client-api-test-cases/{functional,security}/
+|       |-- reit-api-test-cases/         # legacy naming in the intended API project
 |-- env/                       # .env, local.dev.env, local.stage.env
 |-- authentication/            # generated auth storage state
 |-- artifacts/                 # test artifacts, allure results, downloads
-|-- .github/                   # agent instructions + config + sub-agents
-|-- playwright.config.ts|-- tsconfig.json
+|-- .github/                   # instructions, config, agent definitions, governance, and knowledge
+|-- playwright.config.ts
+|-- tsconfig.json
 |-- package.json
+```
 
-
-** Cross-project monorepo packages (outside playwright-api/):**
+Cross-project packages outside `playwright-api/`:
 
 ```text
 ../../QESharedTestData/          # @reitsuite-qe/test-data -- shared validation builders & constants
@@ -88,24 +91,26 @@ playwright-api/
 |       |-- client-field-configs-constants.ts
 
 ../../QE/playwright-ui/          # Separate UI test project (cross-referenced via @api-* aliases in UI project)
+```
 
 
 ## 1.3 Path Aliases (tsconfig paths)
 
 ### API Project Aliases
 
-|Alias | Maps To |
-|@api-services/*|./src/api-services/*|
-|@auth/*|./src/helpers/auth/*|
-|@core/*|./src/api-services/core/*|
-|@framework/*|./src/framework/*|
-|@base/*|./src/fixtures/*|
-|@constants/*|./src/constants/app/*, ./src/constants/framework/*|
-|@enums/*|./src/framework/enums/*|
-|@config/*|./src/config/*|
-|@helpers/*|./src/helpers/*|
-|@payload/*|./src/payload/*|
-|@test-matrices/*|./src/test-matrices/*|
+| Alias | Maps To |
+| :--- | :--- |
+| `@api-services/*` | `./src/api-services/*` |
+| `@auth/*` | `./src/helpers/auth/*` |
+| `@core/*` | `./src/api-services/core/*` |
+| `@framework/*` | `./src/framework/*` |
+| `@base/*` | `./src/fixtures/*` |
+| `@constants/*` | `./src/constants/app/*`, `./src/constants/framework/*` |
+| `@enums/*` | `./src/framework/enums/*` |
+| `@config/*` | `./src/config/*` |
+| `@helpers/*` | `./src/helpers/*` |
+| `@payload/*` | `./src/payload/*` |
+| `@test-matrices/*` | `./src/test-matrices/*` |
 
 
 ### Shared Test Data Package
@@ -195,7 +200,7 @@ The framework includes built-in API performance tracking via `API_SLA` constants
 | **WRITE (POST/PUT/DELETE)** | <1000ms | <3000ms | <8000ms | <30000ms |
 | **FILE (export/import)** | <3000ms | <10000ms | <30000ms | <60000ms |
 
-## 5. Entity Hierarchy
+## 2. Entity Hierarchy
 
 Human-readable hierarchy and lifecycle order for dependency-aware test setup and cleanup.
 
@@ -204,7 +209,7 @@ Human-readable hierarchy and lifecycle order for dependency-aware test setup and
 * `.github/knowledge/registries/dependency-registry.json` is the canonical machine-readable source for entity hierarchy and dependency setup/teardown.
 * If any overlap conflicts, registry values are authoritative.
 
-## 5.1 Entity Tiers and Parent Dependencies
+### 2.1 Entity Tiers and Parent Dependencies
 
 | Entity | Tier | Parent Dependency Chain | Primary Key |
 | :--- | :--- | :--- | :--- |
@@ -222,7 +227,7 @@ Human-readable hierarchy and lifecycle order for dependency-aware test setup and
 | **Checklist** | 3 | Client -> REIT -> ReportPeriod | `checklistId` |
 | **TrialBalanceItemAdjustment** | 4 | Client -> REIT -> ReportPeriod -> TrialBalance | `adjustmentId` |
 
-### 5.2 Creation Order (Root to Leaf)
+### 2.2 Creation Order (Root to Leaf)
 
 1. **Client**
 2. **Authorization**, **ChartOfAccounts**, **FDRTemplate**, **REIT**
@@ -235,7 +240,7 @@ Human-readable hierarchy and lifecycle order for dependency-aware test setup and
 * REIT creation may auto-create a default ReportPeriod depending on API behavior.
 * Use registry endpoint facts for operation-level prerequisites.
 
-### 5.3 Deletion Order (Leaf to Root)
+### 2.3 Deletion Order (Leaf to Root)
 
 1. **TrialBalanceItemAdjustment** and other leaf records
 2. **Checklist**, **TrialBalance**, **Distribution**, **SecuritiesSnapshot**, **TaxableREITSubsidiary**
@@ -245,13 +250,13 @@ Human-readable hierarchy and lifecycle order for dependency-aware test setup and
 6. **FDRTemplate**, **ChartOfAccounts**, **Authorization**
 7. **Client** (deactivation pattern where delete is unsupported)
 
-### 5.4 Cascade Behavior Guidance
+### 2.4 Cascade Behavior Guidance
 
 * Prefer explicit leaf cleanup when endpoint-level assertions depend on delete outcomes.
 * Use REIT cascade cleanup when appropriate for speed and deterministic teardown.
 * Keep cleanup deterministic and test-local to preserve independent execution.
 
-### 5.5 Visual Hierarchy
+### 2.5 Visual Hierarchy
 
 ```mermaid
 graph TD
@@ -269,7 +274,7 @@ graph TD
     TrialBalance --> TrialBalanceItemAdjustment
 ```
 
-## 6. Builder Guidance
+## 3. Builder Guidance
 
 Implementation guidance for builder selection and fixture composition.
 
@@ -279,7 +284,7 @@ Implementation guidance for builder selection and fixture composition.
 * For endpoint paths and endpoint metadata, `.github/knowledge/registries/endpoint-registry.json` is authoritative.
 * This section is non-authoritative helper guidance for builder selection and fixture composition.
 
-### 6.1 Builder Selection Matrix
+### 3.1 Builder Selection Matrix
 
 | Builder | Creates | Provides IDs | Typical Cleanup |
 | :--- | :--- | :--- | :--- |
@@ -292,7 +297,7 @@ Implementation guidance for builder selection and fixture composition.
 | **TrialBalanceHierarchyBuilder** | Client, REIT, ReportPeriod, TrialBalance | `clientId`, `reitId`, `reportPeriodId`, `trialBalanceId` | Delete TrialBalance, then REIT |
 | **ChecklistHierarchyBuilder** | Client, REIT, ReportPeriod, Checklist | `clientId`, `reitId`, `reportPeriodId`, `checklistId` | Delete Checklist, then REIT |
 
-### 6.2 Builder Use Rules
+### 3.2 Builder Use Rules
 
 * Never hardcode entity IDs in tests.
 
@@ -304,7 +309,7 @@ Implementation guidance for builder selection and fixture composition.
 
 * Use endpoint and required-ID facts from the registry JSON for exact values.
 
-### 6.3 Fixture Composition Pattern
+### 3.3 Fixture Composition Pattern
 
 ```ts
 import { test as base } from "@base/base-test";
@@ -326,14 +331,14 @@ export const test = base.extend({
 * `propertyFixture`: property-level tests
 * `trialBalanceFixture`: TB-scoped tests
 
-### 6.4 Cleanup Order Principles
+### 3.4 Cleanup Order Principles
 
 * Remove leaf entities before parents when no cascade exists.
 * Use REIT delete cascade when supported and explicitly intended.
 * Cleanup must run in `finally` blocks or fixture teardown.
 * Cleanup failures are test failures and should use standard API failure reporting.
 
-## 7. Dependency Mapping
+## 4. Dependency Mapping
 
 Human-readable endpoint dependency summary.
 
@@ -342,7 +347,7 @@ Human-readable endpoint dependency summary.
 * `.github/knowledge/registries/endpoint-registry.json` is the canonical source for endpoint facts.
 * This section intentionally provides summarized mapping patterns instead of exhaustive endpoint duplication.
 
-### 7.1 Mapping Model
+### 4.1 Mapping Model
 
 **Each endpoint maps to:**
 
@@ -354,7 +359,7 @@ Human-readable endpoint dependency summary.
 
 Use the JSON registry for exact values.
 
-### 7.2 Common Patterns by Domain
+### 4.2 Common Patterns by Domain
 
 | Domain | Typical Parent Chain | Typical Required IDs |
 | :--- | :--- | :--- |
@@ -364,13 +369,13 @@ Use the JSON registry for exact values.
 | **TrialBalance API** | Client -> REIT -> ReportPeriod -> TrialBalance | `trialBalanceId` (+ parent IDs where required) |
 | **Report API** | Client (+ REIT/ReportPeriod for report operations) | `clientId`, `reportPeriodId` |
 
-### 7.3 Setup and Cleanup Heuristics
+### 4.3 Setup and Cleanup Heuristics
 
 * **Setup from root to leaf:** Client -> REIT -> ReportPeriod -> Entity.
 * **Cleanup from leaf to root** unless cascade strategy is explicitly chosen.
 * For endpoint-level differences, follow `dependencyRegistry` and `endpoints` sections in the JSON registry.
 
-### 7.4 Usage Guidance for Agents
+### 4.4 Usage Guidance for Agents
 
 * Analyzer/Designer/Generator/Coverage agents should use this section for narrative clarity.
 * Contract and dependency decisions must come from the JSON registry.

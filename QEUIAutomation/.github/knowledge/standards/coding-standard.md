@@ -1,7 +1,7 @@
 ---
 title: Design Patterns & Coding Standards
-version: 3.0.2
-lastReviewed: 2026-09-01
+version: 3.0.4
+lastReviewed: 2026-10-27
 owner: REITSuite QE Automation
 standard: EY Enterprise QA Automation Standard
 status: Active
@@ -9,7 +9,7 @@ type: Knowledge
 ssotFor: TypeScript, Playwright, service, assertion, payload, matrix, helper, naming standards
 ---
 
-# 2 - Design Patterns & Coding Standards
+# Design Patterns & Coding Standards
 
 ## Table of Contents
 
@@ -46,191 +46,17 @@ ssotFor: TypeScript, Playwright, service, assertion, payload, matrix, helper, na
 
 ---
 
-# 2.0 Enterprise Functional Test Layering Standard (STRICT)
+## 2.0 Enterprise Functional Test Layering Standard (STRICT)
 
-**Authority:**
+Functional script layering is mandatory. The authoritative file responsibilities and include/exclude rules are defined in §§2.1.1 and 2.1.1.1. Security-specific additions are defined in §2.0-B. Reviewers must apply those canonical rules and must not treat this heading as a second checklist.
 
-This section is the canonical enterprise layering standard for functional test scripts.
-
-All agents:
-
-- generator
-- reviewer
-- debugger
-- code reviewer
-- coverage analyzer
-- REST compliance reviewer
-
-MUST enforce these rules.
-
-Any violation is a governance finding under:
-
-```text
-.github/config/consistency-policy.md
-```
-
-**Scope:**
-
-Functional test scripts.
-
-Security test scripts follow the same layering plus §2.12.1 Security Assertion Rule.
-
----
-
-## 2.0.1 Layer Responsibility Matrix
-
-| File Type | Single Responsibility |
-|------------|----------------------|
-| `*.spec.ts` | Test flow + assertions (WHAT to test) |
-| `*.service.ts` | API calls only (HOW to call the API) |
-| `*.payload.ts` | Request body creation (WHAT to send) |
-| `*.assertions.ts` | Response validation (WHAT to verify) |
-| `*.schema.ts` | Zod / OpenAPI schema validation (WHAT the contract looks like) |
-| `*.model.ts` | Typed response/entity models (WHAT the data looks like) |
-| `*.matrix.json` | Test data combinations (`userRole`, `expectedStatusCode`, ...) |
-| `*.helper.ts` | Generic reusable utilities |
-
----
-
-## 2.0.2 Spec File (`*.spec.ts`)
-
-Spec files contain **only test behavior**.
-
-### MUST Include
-
-- Test scenarios
-- Test data selection (from matrix / fixtures)
-- Test execution flow
-- Assertions
-- Tags
-- Allure metadata
-- RBAC role verification
-- Business rule verification
-- Security verification
-- Schema validation calls
-- Response verification
-
-### MUST NOT Include
-
-- Endpoint URLs
-- Request construction logic
-- Header creation
-- Token management
-- Payload generation logic
-- Response parsing
-- Retry Implementation
-- Business helper methods
-- Reusable validation utilities
-
-## 2.0.3 Service File (`*.service.ts`)
-
-Service files contain **only API communication logic**.
-
-### MUST Include
-
-- Endpoint paths
-- HTTP methods
-- Request execution
-- Query parameters
-- Route parameters
-- Header setup
-- Authentication handling
-- Retry logic
-- Logging
-- Correlation IDs
-- Response parsing
-- Schema parsing
-- Response wrapping
-- Error translation
-- Common API helper usage (`ApiHelper`, `BaseApiService`)
-
-### MUST NOT Include
-
-- Playwright test blocks (`test`, `test.describe`, `test.step`)
-- Test assertions
-- Test matrices
-- Business rules
-- Scenario-specific validation
-- Test tags
-- Allure metadata
-- Expected status checks
-- Business validations
-
----
-
-## 2.0.4 Payload File (`*.payload.ts`)
-
-### MUST Include
-
-- Request body creation
-- Default values
-- Dynamic test data
-- Payload transformation
-- Payload cloning
-
-### MUST NOT Include
-
-- API calls
-- Assertions
-- Test execution
-
----
-
-## 2.0.5 Assertions File (`*.assertions.ts`)
-
-### MUST Include
-
-- Business assertions
-- Response assertions
-- State comparison
-- Contract assertions
-
-### MUST NOT Include
-
-- API calls
-- Test data generation
-
----
-
-## 2.0.6 Final Enterprise Rule (One-Line Summary)
-
-- **Spec** = WHAT to test
-- **Service** = HOW to call the API
-- **Payload** = WHAT to send
-- **Assertions** = WHAT to verify
-- **Schema** = WHAT the contract looks like
-- **Model** = WHAT the data looks like
-- **Matrix** = WHICH combinations to run
-- **Helper** = Generic reusable utilities
-
----
-
-## 2.0.7 Enforcement
-
-- **Generator ("06")**
-  - MUST scaffold each layer in its own file.
-  - MUST NOT emit disallowed content into the wrong layer.
-
-- **Reviewers ("07", "10", "12")**
-  - MUST reject any PR-like change that places disallowed content in the wrong layer.
-  - MUST classify the finding as an enterprise-layering violation.
-
-- **Coverage Analyzer ("11")**
-  - MUST report per-layer file presence for every endpoint under review.
-
-- **Debugger ("09")**
-  - MUST NOT resolve failures by moving logic across layers to bypass this standard.
-  - If a fix requires re-layering, escalate to the generator.
-
----
-
-# 2.0-B Enterprise Security Test Layering Standard (STRICT)
+## 2.0-B Enterprise Security Test Layering Standard (STRICT)
 
 ### Authority
 
 This section is the canonical enterprise standard for **security (SASP) test scripts**.
 
-It mirrors Section 2.0 for functional tests but adds security-specific responsibilities and prohibitions.
+It supplements the functional layering rules in §§2.1.1 and 2.1.1.1 with security-specific responsibilities and prohibitions.
 
 All agents MUST enforce these rules.
 
@@ -766,188 +592,53 @@ Their accompanying service is the reference for probe methods:
       - `WithoutAuth()` for missing token
       - `WithToken(token)` for all other scenarios
 
-Any `*.security.spec.ts` that deviates f*om this structural template is con*idered a governance finding and MU*T be refactored to match.
+Any `*.security.spec.ts` that deviates from this structural template is considered a governance finding and MUST be refactored to match.
 
 ---
 
-##*✅ API Coding Guidelines
+## ✅ API Coding Guidelines
 
-- Develop*rs MUST follow HTTP status standar*s.
-- Avoid returning `200` for all*APIs.
-- Ensure DELETE APIs return *204` when no body is returned.
-- E*sure POST create operations return*`201` with a `Location` header.
+- Developers MUST follow HTTP status standards.
+- Avoid returning `200` for all APIs.
+- Ensure DELETE APIs return `204` when no body is returned.
+- Ensure POST create operations return `201` with a `Location` header.
 
--*-
+---
 
-## 2.23 TypeScript Strictness R*les
+## 2.23 TypeScript Strictness Rules
 
-Type safety requirements are *andatory across services, helpers,*fixtures, and specs.
+Type safety requirements are mandatory across services, helpers, fixtures, and specs.
 
-- Do not use*`any` in production test code.
-- U*e explicit interfaces, union types* or `unknown` with narrowing.
-- Do*not use unsafe casts that bypass v*lidation.
-- Avoid chained casts th*t skip type checks.
-- Avoid non-nu*l assertions (`!`) unless proven b* guard logic in the same scope.
-- *se typed response models for servi*e method returns.
-- Do not return *ntyped raw payloads.
-- Guard index*d access before usage.
-- Handle un*hecked indexed access safely.
-- Pr*fer runtime-validated parsing (for*example, Zod) when consuming exter*al or untrusted response bodies.
+- Do not use `any` in production test code.
+- Use explicit interfaces, union types, or `unknown` with narrowing.
+- Do not use unsafe casts that bypass validation.
+- Avoid chained casts that skip type checks.
+- Avoid non-null assertions (`!`) unless proven by guard logic in the same scope.
+- Use typed response models for service method returns.
+- Do not return untyped raw payloads.
+- Guard indexed access before usage.
+- Handle unchecked indexed access safely.
+- Prefer runtime-validated parsing (for example, Zod) when consuming external or untrusted response bodies.
 
-**Non-compliant TypeScript strictne*s is a review failure and must be *emediated before completion.**
+**Non-compliant TypeScript strictness is a review failure and must be remediated before completion.**
 
---*
+---
 
 ## 2.24 Review Severity Mapping
-*Use this severity scale for review*findings and remediation priority.*
-| Severity | Meaning | Examples |*Required Action |
-|-----------|---*-------|-----------|-----------|
-|*Critical | High risk to correctnes*, security, or contract compliance*| Wrong expected status behaviour,*security bypass, endpoint built in*spec layer against standards | Blo*k completion, fix before proceed |*| Warning | Important quality or m*intainability issue with moderate *isk | Missing edge-case coverage, *artial typing gaps, non-canonical *atterns | Fix in current iteration or explicitly accept with rationale |
+
+Use this severity scale for review findings and remediation priority.
+
+| Severity | Meaning | Examples | Required Action |
+|-----------|-----------|-----------|-----------|
+| Critical | High risk to correctness, security, or contract compliance | Wrong expected status behaviour, security bypass, endpoint built in spec layer against standards | Block completion, fix before proceeding |
+| Warning | Important quality or maintainability issue with moderate risk | Missing edge-case coverage, partial typing gaps, non-canonical patterns | Fix in current iteration or explicitly accept with rationale |
 | Info | Minor improvement with low immediate risk | Naming/readability cleanup, optional refactor | Track and address when practical |
 
 ---
 
 ## 2.25 Review & Governance Checklist
 
-**Purpose:** Keep all custom QA agents aligned to one execution standard for test-case and script generation.
-
-### 2.25.1 Global Consistency Rules
-
-- Use repo-valid import aliases and file names only.
-- Avoid placeholder examples such as:
-  - `constants`
-  - `enum`
-  - `types`
-- Keep one validation taxonomy across agents (13 categories from `test-standards.md`).
-- Enforce SLA and Zod checks when in scope:
-  - requirements
-  - risk
-  - contract
-- Do not apply as blanket mandatory checks for every endpoint.
-- Use security payload strategy consistently:
-  - Default: representative payload sampling.
-  - Deep mode: full payload sweeps for high-risk or explicit deep-security requests.
-- Preserve standardised API failure diagnostics through assertion-layer APIs backed by:
-  - `Logger.handleError(...)`
-  - `SecurityAssertions.assertExpectedSecurityStatus(...)`
-
-### 2.25.2 Canonical Policy Owners
-
-- Validation taxonomy:
-  - `.github/knowledge/standards/test-standards.md`
-- Analyzer coverage mapping:
-  - `.github/sub-agents/design/03-api-test-requirements-analyzer.md`
-- Script generation policy:
-  - `.github/sub-agents/automation/06-api-test-script-generator.md`
-- Script traceability policy:
-  - `.github/sub-agents/automation/07-api-test-script-reviewer.md`
-- Code quality enforcement:
-  - `.github/sub-agents/governance/10-playwright-api-automation-code-reviewer.md`
-- Alias and coding conventions:
-  - This document
-- Dependency registry structure contract:
-  - `.github/knowledge/registries/dependency-registry.json`
-  - (`registryContract` section)
-- Endpoint registry structure contract:
-  - `.github/knowledge/registries/endpoint-registry.json`
-
-#### Coverage Ownership Contract (Mandatory)
-
-- `03-api-test-requirements-analyzer.md`
-  - Coverage requirements definition
-- `04-api-test-designer.md`
-  - Coverage implementation in scenarios
-- `05-api-test-case-reviewer.md`
-  - Coverage validation of generated scenarios
-- `11-api-test-coverage-analyzer.md`
-  - Coverage metrics, traceability gaps, reporting only
-
-### 2.25.3 Audit Checklist Before Release
-
-- [ ] No stale `constants` or `enum` examples in sub-agent documents.
-- [ ] No conflicting validation-category names across analyzer/designer/reviewer documents.
-- [ ] No blanket wording that conflicts with scope-driven SLA/Zod policy.
-- [ ] Security payload policy matches default-sampling plus deep-mode-sweep model.
-- [ ] Import examples resolve against current repository structure.
-- [ ] Cross-agent references point to current core file numbers.
-- [ ] Dependency registry contract keys and endpoint mappings are internally consistent.
-- [ ] Coverage ownership language is consistent across 03/04/05/11.
-
-
-### 2.25.4 Fast Audit Commands
-
-- Search stale alias patterns:
-
-```bash
-rg -n "\\.constants|\\.enum" .github/sub-agents
-```
-
-- Search SLA/Zod wording:
-
-```bash
-rg -n "SLA|Zod|schema validation" .github/sub-agents/core .github/sub-agents/knowledge
-```
-
-- Search security payload policy wording:
-
-```bash
-rg -n "representative payload|full payload sweep|deep-security" .github/sub-agents
-```
-
-- Search taxonomy alignment terms:
-
-```bash
-rg -n "Validation Applicability Matrix|category IDs 1-13|Normalized categories" .github/sub-agents
-```
-
-- Validate dependency registry contract shape (PowerShell):
-
-```powershell
-$r = Get-Content ".github/knowledge/registries/dependency-registry.json" -Raw | ConvertFrom-Json
-
-$required = @(
-  "metadata",
-  "entityHierarchy",
-  "dependencyRegistry",
-  "ownership",
-  "agentGuidance"
-)
-
-foreach ($k in $required) {
-  if (-not $r.PSObject.Properties.Name.Contains($k)) {
-    throw "missing dependency-registry key: $k"
-  }
-}
-
-$e = Get-Content ".github/knowledge/registries/endpoint-registry.json" -Raw | ConvertFrom-Json
-
-$required = @(
-  "metadata",
-  "endpoints",
-  "endpointToDependencyMapping",
-  "ownership",
-  "agentGuidance"
-)
-
-foreach ($k in $required) {
-  if (-not $e.PSObject.Properties.Name.Contains($k)) {
-    throw "missing endpoint-registry key: $k"
-  }
-}
-
-if ($e.endpoints.Count -lt 1) {
-  throw "no endpoints found"
-}
-```
-
----
-
-### 2.25.5 Change Control
-
-- Update policy owner files first.
-- Re-scan all sub-agent docs after any standards edit.
-- If a rule changes, update both generator and reviewer (never one side only).
-- Record governance version/date when policy changes are merged.
+This section moved to [governance-checklist.md](../../governance/governance-checklist.md), which owns the cross-agent consistency rules, canonical policy owners, pre-release audit checklist, audit commands and change control. It governs agents and standards, not code, so it is not restated here.
 
 ---
 
@@ -1019,15 +710,14 @@ export class AuthApiService extends BaseApiService {
 | Schema (`src/framework/models/*response.ts`) | Zod/OpenAPI structural contracts |
 | Model | Domain data type/interface definitions |
 | Matrix (`*-matrix.json`) | Test data, scenario combinations, and role/status mappings |
+| Reporter | Allure evidence, attachments, request/response evidence, and structured failure summaries |
 | Helper (`src/helpers/**/*.ts`) | Generic reusable utilities only |
 
 > Golden Rule and per-layer include/exclude lists are canonical in:
 >
-> `automation-standard.md §3`
+> §§2.1.1 and 2.1.1.1 of this standard.
 >
-> (`./automation-standard.md#3-file-responsibility-model-golden-rule`)
->
-> Do not restate here.
+> Do not create a second layer-responsibility checklist in another standard.
 
 Reusable response checks must **not** be implemented inline in specs.
 
@@ -1143,6 +833,7 @@ These lists are binding for all generation and review agents. Any violation is a
 - **Schema:** Zod/OpenAPI structural contracts only.
 - **Model:** Domain data type/interface definitions only.
 - **Matrix:** `userRole`, `expectedStatusCode`, and scenario combinations only. No assertion logic.
+- **Reporter:** Allure metadata, evidence attachments, and structured failure summaries only. Never API execution, assertions, test orchestration, or business validation.
 - **Helper:** Generic reusable utilities only. Never endpoint-specific assertions, business validation, or payload ownership.
 
 ---
@@ -1555,7 +1246,7 @@ test.beforeEach(async () => {
 });
 ```
 
-# 2.8 Test Title Format (STRICT)
+## 2.8 Test Title Format (STRICT)
 
 ## Format
 
@@ -1583,7 +1274,7 @@ ${userRole} cannot create a client with missing mandatory field
 
 ---
 
-# 2.9 Test Tagging
+## 2.9 Test Tagging
 
 Available tags from `TestTags` enum:
 
@@ -1609,7 +1300,7 @@ Available tags from `TestTags` enum:
 
 ---
 
-# 2.10 Test Steps
+## 2.10 Test Steps
 
 Wrap every logical step inside `test.step()` with a clear description.
 
@@ -1659,7 +1350,7 @@ await test.step(
 
 ---
 
-# 2.10-A External Temp User Functional Test Isolation (MANDATORY)
+## 2.10-A External Temp User Functional Test Isolation (MANDATORY)
 
 - Keep External Temp User (`XT` / `UserRoles.EXTERNAL_TEMP_USER`) coverage in the same functional spec file as the endpoint's other role coverage.
 - Do not create a separate spec file solely for XT.
@@ -1706,7 +1397,7 @@ because that method prefixes `Bearer`.
 
 ---
 
-# 2.10.1 Test Case Banner Standard (MANDATORY)
+## 2.10.1 Test Case Banner Standard (MANDATORY)
 
 ## Authority
 
@@ -1829,7 +1520,7 @@ Expected
 
 ---
 
-# Security Banner (SASP)
+## Security Banner (SASP)
 
 Security banners replace `Scenario` and `Requirement` with
 
@@ -1837,7 +1528,7 @@ Security banners replace `Scenario` and `Requirement` with
 - `Category`
 - `Attack`
 
-Security banners MUST appear b*fore every `test(...)` in a `*.security.spec.ts` file.
+Security banners MUST appear before every `test(...)` in a `*.security.spec.ts` file.
 
 ### Security Banner Example
 
@@ -1972,7 +1663,7 @@ If the intent changes:
 
 ---
 
-# 2.11 Clean-Run-Clean Pattern (STRICT)
+## 2.11 Clean-Run-Clean Pattern (STRICT)
 
 Every test must be independently runnable:
 
@@ -2051,7 +1742,7 @@ test(`${userRole} can create a system administrator user`, async ({ authApi }) =
 
 ---
 
-# 2.12 Assertion Patterns
+## 2.12 Assertion Patterns
 
 **Response validation** belongs to assertion modules under:
 
@@ -2262,7 +1953,7 @@ so failures are emitted in the standardized format.
 }
 ```
 
-## Standard API Failure Structure (MANDATORY)
+## Security Assertion Failure Context (MANDATORY)
 
 Required context details for:
 
@@ -2316,7 +2007,7 @@ expect(response?.success).toBe(false);
 
 ---
 
-# 2.13 User Roles
+## 2.13 User Roles
 
 | Role | Enum Value | Access Level |
 |--------|--------|--------|
@@ -2328,7 +2019,7 @@ expect(response?.success).toBe(false);
 
 ---
 
-# 2.14 Domain-Specific Cleanup Patterns
+## 2.14 Domain-Specific Cleanup Patterns
 
 ## Auth Domain - Delete
 
@@ -2392,7 +2083,7 @@ if (createdGroupId) {
 
 ---
 
-# 2.15 Expired Token Tests (MANDATORY)
+## 2.15 Expired Token Tests (MANDATORY)
 
 Functional spec files must include expired token tests at the end of the `test.describe` block.
 
@@ -2457,7 +2148,7 @@ test(
 
 ---
 
-# 2.16 Security Test Categories
+## 2.16 Security Test Categories
 
 Security spec files:
 
@@ -2479,7 +2170,7 @@ must cover:
 
 ---
 
-# 2.17 JSDoc Comments
+## 2.17 JSDoc Comments
 
 Every class, public method, and exported function must have a JSDoc comment.
 
@@ -2506,26 +2197,26 @@ async addUser(
 
 ---
 
-# 2.18 Shared Test Data Package (@reitsuite-qe/test-data)
+## 2.18 Shared Test Data Package (@reitsuite-qe/test-data)
 
-Before creating new validation test data, check whether*
+Before creating new validation test data, check whether
 
 ```ts
 @reitsuite-qe/test-data
-``*
+```
 
 already provides it.
 
 | Module |Exports | Use When |
 |----------|----------|----------|
-| `email-validation-constants` | `EMAIL_VALIDATION_TESTDATA`, `buildPositiveEmailCases()`, `buildNegativeEmailCases()`* `ALLOWED_INTERNAL_DOMAINS` | Emai* field validation |
+| `email-validation-constants` | `EMAIL_VALIDATION_TESTDATA`, `buildPositiveEmailCases()`, `buildNegativeEmailCases()`, `ALLOWED_INTERNAL_DOMAINS` | Email field validation |
 | `phone-validation-constants` | `PHONE_VALIDATION_TESTDATA`, `buildPhoneValidationTestData()` | Phone field validations|
-| `field-validation-generator` |*`FieldType`, `generateInputByType(*`, `buildFieldValidationTestData()* | Generic field validation |
+| `field-validation-generator` | `FieldType`, `generateInputByType()`, `buildFieldValidationTestData()` | Generic field validation |
 | `client-field-configs-constants` | `CLIENT_FIELD_CONFIGS`, `CLIENT_REQUIRED_FIELDS` | Client form field validation |
 
 ---
 
-# 2.19 Response Contract Validation
+## 2.19 Response Contract Validation
 
 Use:
 
@@ -2537,7 +2228,7 @@ from:
 
 ```ts
 @helpers/api/response-validator
-`*`
+```
 
 for contract validation.
 
@@ -2562,26 +2253,28 @@ This validates:
 using soft assertions.
 ----
 
-# 2.20 Error Handling & Resilience
+## 2.20 Error Handling & Resilience
 
-- Wrap cleanup in `finally` *locks to ensure test data is cleaned even on failure.
-- Use descriptive failure messages in all `expect(*` calls.
+- Wrap cleanup in `finally` blocks to ensure test data is cleaned even on failure.
+- Use descriptive failure messages in all `expect()` calls.
 - Use `try/finally` instead of `try/catch` when cleanup is the only concern.
 - Log contextual information (role, endpoint, step name) for debugging.
-- Use `Logger.info()`, `Logger.success()`, and `Logger.warn()` for structured logging.*- Assertion modules must use `Logger.handleError(...)` for API status mismatches instead of throwing raw`Error`.
+- Use `Logger.info()`, `Logger.success()`, and `Logger.warn()` for structured logging.
+- Assertion modules must use `Logger.handleError(...)` for API status mismatches instead of throwing raw `Error`.
 - API services must return failure context without asserting validating, or formatting assertion failures.
 - Do not bypass the standardized API failure format for API assertion failures.
 
 ---
 
-# 2.21 API URL Construction (STRICT)
+## 2.21 API URL Construction (STRICT)
 
 API URLs are constructed by combining base URL from:
 
 ```ts
 Config
 ```
-*with endpoint paths from current domain constants under:
+
+with endpoint paths from current domain constants under:
 
 ```text
 src/constants/app/**
@@ -2591,12 +2284,12 @@ src/constants/app/**
 
 | Domain | Endpoint Constant | File |
 |----------|----------|----------|
-| Auth API | `API_ENDPONNTS.AUTH` | `src/constants/app/auth/auth-endpoints-constants.ts` |
+| Auth API | `API_ENDPOINTS.AUTH` | `src/constants/app/auth/auth-endpoints-constants.ts` |
 | Client API | `API_ENDPOINTS.CLIENT`| `src/constants/app/client/client-endpoints-constants.ts` |
 | MDM Groups | `MDM_GROUPS_API_ENDPOINTS.MDM_GROUPS` | `src/constants/app/reits/mdm/groups/mdm-groups-endpoints-constants.ts` |
 | MDM REITs | `MDM_REIT_API_ENDPOINTS.MDM_REITS` | `src/constants/app/reits/mdm/reits/mdm-reits-endpoints-constants.ts` |
 
-##Example
+## Example
 
 ```ts
 import { Config } from "@config/config";
@@ -2607,7 +2300,7 @@ import {
 
 import {
   API_ENDPOINTS as CLIENT_ENDPOINTS
-} from "*constants/app/client/client-endpoints-constants";
+} from "@constants/app/client/client-endpoints-constants";
 
 import {
   MDM_GROUPS_API_ENDPOINTS
@@ -2648,7 +2341,7 @@ const mdmReitsUrl =
 
 ---
 
-# 2.22 Zod Response Schema Pattern
+## 2.22 Zod Response Schema Pattern
 
 Use Zod for response contract validation.
 

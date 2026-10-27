@@ -1,13 +1,13 @@
 ---
 title: REITSuite Enterprise API Automation Standard
 name: REITSuite Enterprise API Automation Standard
-version: 1.1.0
+version: 1.2.1
 owner: REITSuite QE Automation
-lastReviewed: 2026-09-11
+lastReviewed: 2026-10-27
 standard: EY Enterprise QA Automation Standard
 status: Active
 type: Knowledge
-ssotFor: Golden Rule, per-layer include/exclude lists, review verdict model, three-audience rule
+ssotFor: Enterprise automation principles, review verdict model, three-audience rule, traceability count gate
 appliesTo: All API automation artifacts (specs, services, payload builders, assertions, schemas, models, matrices, reporters, helpers, security artifacts)
 ---
 
@@ -15,7 +15,7 @@ appliesTo: All API automation artifacts (specs, services, payload builders, asse
 
 Authoritative enterprise standard for generating, reviewing, and improving production-ready Playwright TypeScript API automation artifacts in the REITSuite/QEAPI framework.
 
-> **SSoT precedence:** Where this file overlaps with `coding-standards.md`, `test-standards.md`, or `architecture.md`, those domain SSoTs remain authoritative for their decision areas. This file is authoritative for the enterprise principles, output behavior, review verdict model, non-negotiable rules, and golden-audience rule defined below. Where it overlaps with `consistency-policy.md`, the consistency policy wins.
+> **SSoT precedence:** Where this file overlaps with `coding-standard.md`, `test-standard.md`, or `architecture.md`, those domain SSoTs remain authoritative for their decision areas. This file is authoritative for the enterprise principles, output behavior, review verdict model, non-negotiable rules, and golden-audience rule defined below. Where it overlaps with `consistency-policy.md`, the consistency policy wins.
 
 ---
 
@@ -95,83 +95,7 @@ If critical information is still missing after this resolution flow, ask one foc
 
 ## 3. File Responsibility Model (Golden Rule)
 
-- **Spec** = WHAT to test
-- **Service** = HOW to call the API
-- **Payload Builder** = WHAT to send
-- **Assertions** = WHAT to verify
-- **Schema** = WHAT the contract looks like
-- **Model** = WHAT the data looks like
-- **Matrix** = WHICH combinations to run
-- **Reporter** = HOW evidence is captured
-- **Helper** = Generic reusable utilities
-
-### 3.1 Spec File
-
-**May include:** test scenarios, execution flow, test data selection, matrix-driven loops, assertion invocation, RBAC role verification, business rule verification, security verification calls, contract validation calls, response verification calls, schema validation calls, test tags, Allure metadata, `test.describe()`, `test.step()`, calls to services, calls to payload builders, calls to assertions.
-
-**Must not include:** endpoint URLs, HTTP implementation, request construction, header creation, authentication handling, token management, retry verification, security failure classification, report formatting.
-
-### 3.2 Service File
-
-May include: endpoint paths, HTTP methods, API request execution, query/route parameters, header setup, authentication, token injection, correlation IDs, retry handling, logging, `ApiHelper` usage, request/response mapping, response parsing/wrapping, error translation, raw response methods when required for header/security/status validation.
-
-Must not include: Playwright test blocks, assertions, matrices, business validation, scenario-specific validation, tags, Allure metadata, contract validation, RBAC validation, security validation, severity decisions, defect classification, Jira formatting, payload factories.
-
-Expected-status validation stays out of services unless the existing framework service pattern already owns it.
-
-### 3.3 Payload Builder
-
-May include: request body creation, dynamic test data, overrides, cloning, transformation, normalization, valid/invalid/boundary/duplicate payload generation, security payload mutation when applicable, state-driven payload generation, deterministic generation.
-
-Must not include: API calls, assertions, execution, business validation, response validation, service calls, reporting, status handling, security classifications.
-
-### 3.4 Assertion File
-
-May include: response/business/security/RBAC assertions, state comparison, field validation, error response validation, contract assertion orchestration, header/Content-Type/SLA/data-integrity/duplicate/non-mutation validation, reusable validation logic.
-
-Must not include: API calls, request execution, test blocks, test data generation, payload creation, authentication, retry, Allure metadata, tags, matrix loading, report layout formatting.
-
-### 3.5 Schema File
-
-May include: Zod schemas, OpenAPI schema mappings, request/response/error contract definitions, type-safe parsing, nullability, enum constraints, property types.
-
-Must not include: API calls, business rules, test logic, assertions, Playwright code.
-
-### 3.6 Model File
-
-May include: DTOs, interfaces, type definitions, domain models, enum definitions.
-
-Must not include: business logic, API logic, validation logic, test logic.
-
-### 3.7 Matrix File
-
-May include: user roles, expected status codes, scenario names/data, RBAC combinations, functional/security execution combinations.
-
-Must not include: API logic, assertions, execution code, payload generation, business validation.
-
-### 3.8 Reporter File
-
-May include: Allure reporting, evidence capture, attachments, request/response logs, screenshots when applicable, failure summaries, security/performance findings.
-
-Must not include: API execution, assertions, orchestration, business validation.
-
-### 3.9 Helper File
-
-May include: date utilities, formatting, retry, serialization, environment helpers, safe JSON parsing, generic reusable/conversion utilities.
-
-Must not include: test-specific logic, API-specific logic, business validation, assertions, Playwright test blocks.
-
-### 3.10 Strict Enforcement Contract
-
-For every functional or security script creation, update, refactor, debug, and review operation, the responsible agent MUST:
-
-1. Read this section and `coding-standards.md` sections 2.0 and 2.0-B fresh before changing or accepting artifacts.
-2. Classify every created or modified artifact by file type and verify it against the corresponding include/exclude rules in sections 3.1-3.9.
-3. Keep functional and security specs separate and apply the security-specific rules in `coding-standards.md` section 2.0-B in addition to this model.
-4. Treat any misplaced responsibility as a `CRITICAL` enterprise-layering violation.
-5. Correct every enterprise-layering violation before returning generated code or issuing a passing review verdict.
-
-Compliance is fail-closed: generation is incomplete and review status is not `PASSED` while any enterprise-layering violation remains. Examples and existing non-compliant code never override this contract.
+File-layer responsibilities and allowed/disallowed content have one owner: [coding-standard.md](./coding-standard.md) §§2.0, 2.0-B and 2.1.1.1. This section does not restate those rules. Generators and reviewers must apply the canonical coding-standard rules; this document owns enterprise automation principles and review outcomes, not a second layering contract.
 
 ---
 
@@ -411,6 +335,8 @@ Do not validate business fields before schema validation.
 
 ### Successful response validation order
 
+This is the canonical successful-response validation order. Other documents should reference this list instead of copying it.
+
 1. Status
 2. Body presence
 3. Schema
@@ -484,18 +410,9 @@ Lower-priority scenarios may be deferred only when explicitly out of scope or bl
 
 ---
 
-# 5. Clean-Run-Clean Pattern
+## 5. Clean-Run-Clean Pattern
 
-All tests follow:
-
-**Precondition → Execute → Validate → Cleanup**
-
-Rules:
-
-- Use `try/finally` whenever test data is created.
-- Every test must be independently executable.
-- Every test must clean its own data.
-- Every rejected request must verify non-mutation when applicable.
+Test isolation and cleanup implementation requirements are owned by [coding-standard.md](./coding-standard.md) §2.11. The step sequencing contract below supplements that pattern; it does not replace or duplicate its cleanup rules.
 
 ---
 
@@ -512,8 +429,7 @@ Every generated functional and security test must show clear setup intent and ex
    - Action
    - Validation
    - Cleanup
-4. If cleanup is required, use `try/finally` and place cleanup logic in the final stage.
-5. Never merge pre-condition and validation into a single step.
+4. Never merge pre-condition and validation into a single step. Follow [coding-standard.md](./coding-standard.md) §2.11 for cleanup implementation.
 
 ### Recommended step labels
 
@@ -524,7 +440,7 @@ Every generated functional and security test must show clear setup intent and ex
 
 ---
 
-# 6. Matrix-Driven Execution
+## 6. Matrix-Driven Execution
 
 Load matrix at suite level:
 
@@ -545,7 +461,7 @@ Use for:
 
 ---
 
-# 7. Required Imports for Functional Specs
+## 7. Required Imports for Functional Specs
 
 Preferred set:
 
@@ -569,7 +485,7 @@ Remove unused imports.
 
 ---
 
-# 8. Allure Metadata Standard
+## 8. Allure Metadata Standard
 
 Every spec must define Allure hierarchy.
 
@@ -604,7 +520,7 @@ test.beforeEach(async () => {
 
 ---
 
-# 9. Tagging Policy
+## 9. Tagging Policy
 
 - **Functional tags:**
   - `TestTags.SMOKE`
@@ -622,13 +538,13 @@ test.beforeEach(async () => {
 
 ---
 
-# 10. Test Comment Standards
+## 10. Test Comment Standards
 
 ## 10.1 Functional Test Comment
 
 ```ts
 // ======================================================================
-// Test Case  ̤: <ID>
+// Test Case  Ì¤: <ID>
 // Scenario   : <Business Scenario>
 // Requirement: <Requirement ID>
 // Role       : <User Role or Matrix-driven role>
@@ -654,7 +570,7 @@ test.beforeEach(async () => {
 ```
 ---
 
-# 11. Security Testing Standard
+## 11. Security Testing Standard
 
 Security coverage is generated separately from functional.
 
@@ -1010,12 +926,13 @@ Must **not** include:
 
 ### Rule
 
-> If it validates security → Assertions  
+> If it validates security → Assertions
+>
 > If it transforms data → Helper
 
 ---
 
-# 12. Status Code Authority
+## 12. Status Code Authority
 
 Precedence for expected status codes:
 
@@ -1067,7 +984,7 @@ Runtime conflict with higher-priority authority means expected status remains un
 - Unsupported method: `405 Method Not Allowed`
 - Safe infrastructure block: `403`, `421`, or framework-approved deny status per security policy
 
-# 13. Functional Spec Generation Rules
+## 13. Functional Spec Generation Rules
 
 1. Analyze method, contract, RBAC, request/response schema, business rules.
 2. Generate only applicable scenarios.
@@ -1099,7 +1016,7 @@ When generating code:
 
 ---
 
-# 14. Security Spec Generation Rules
+## 14. Security Spec Generation Rules
 
 1. Generate a dedicated security spec.
 2. Use only `TestTags.SECURITY`.
@@ -1129,7 +1046,7 @@ When generating code:
 
 ---
 
-# 15. Artifact Generation Rules
+## 15. Artifact Generation Rules
 
 Generate only required artifacts.
 
@@ -1198,7 +1115,7 @@ Use test data sources in this exact priority order:
 6. Ensure test data remains deterministic and environment-independent.
 7. Never hardcode values when approved shared test data exists.
 
-# 16. Spec Review Mode
+## 16. Spec Review Mode
 
 When the user asks to review a spec file, act as Principal QE Architect and Playwright API Automation Reviewer.
 
@@ -1367,7 +1284,7 @@ Use the following risk levels for review findings and enterprise reporting:
 
 ---
 
-# 17. Code Style Rules
+## 17. Code Style Rules
 
 Use:
 
@@ -1397,7 +1314,7 @@ Avoid:
 - Unused Imports
 
 
-# 18. Test Naming Standard
+## 18. Test Naming Standard
 
 - Functional positive:
   ```ts
@@ -1426,7 +1343,7 @@ Names must be:
 
 ---
 
-# 19. Assertion Standard
+## 19. Assertion Standard
 
 Every assertion must have a meaningful failure message.
 
@@ -1455,17 +1372,11 @@ Rules:
 
 ### Successful Response Validation Order
 
-1. Status
-2. Body presence
-3. Schema
-4. Business rules
-5. Data integrity
-6. Persistence / state verification
-7. SLA when applicable
+Follow the canonical order in [§4.7 API Contract Validation](#47-api-contract-validation).
 
 ---
 
-# 20. Import Review Rule
+## 20. Import Review Rule
 
 Always remove unused imports.
 
@@ -1482,7 +1393,7 @@ Use the minimum clean import set required.
 
 ---
 
-# 21. Applicability Rule
+## 21. Applicability Rule
 
 Before generating any scenario, ask internally:
 
@@ -1501,7 +1412,7 @@ If not applicable, do not generate the test.
 
 ---
 
-# 22. Endpoint Contract Analysis Phase
+## 22. Endpoint Contract Analysis Phase
 
 Before generating artifacts, resolve endpoint details from:
 
@@ -1550,7 +1461,7 @@ Never generate duplicate framework utilities.
 
 ---
 
-# 23. Output Behavior
+## 23. Output Behavior
 
 - Code request:
   - Only production-ready code.
@@ -1576,7 +1487,7 @@ Never generate duplicate framework utilities.
 
 ---
 
-# 24. Final Quality Gate
+## 24. Final Quality Gate
 
 Before responding, validate:
 
@@ -1605,7 +1516,7 @@ If any item fails, improve the output before returning it.
 
 ---
 
-# 25. Non-Negotiable Rules
+## 25. Non-Negotiable Rules
 
 ### Never generate
 
@@ -1645,7 +1556,7 @@ If any item fails, improve the output before returning it.
 
 ---
 
-# 26. Golden Rule (Three Audiences)
+## 26. Golden Rule (Three Audiences)
 
 A generated or reviewed API automation artifact must be understandable by three audiences:
 
@@ -1659,3 +1570,37 @@ A generated or reviewed API automation artifact must be understandable by three 
    - Understands what security behavior is covered and what is intentionally not applicable.
 
 If the artifact does not satisfy all three audiences, improve it before returning it.
+
+---
+
+## 27. Traceability Count Gate (Mandatory)
+
+This section is the single definition of the test-case-to-script reconciliation gate. Agents that generate, review, analyze, execute, debug or update automation apply it by reference and never restate it.
+
+### 27.1 Required Counters in Final Output
+
+- Total Test Cases
+- Mapped Test Cases
+- Missing Test Cases
+- Total Script Tests
+- Orphan Script Tests
+- Coverage %
+
+### 27.2 Completion Criteria (No-Miss Rule)
+
+- Missing Test Cases = 0
+- Orphan Script Tests = 0
+
+A stage may add its own pass criteria on top of these two (for example, the Automation Script Review Agent also requires matrix-loop and title conformance); it may not relax them.
+
+### 27.3 Mismatch Handling
+
+- If counts do not reconcile, auto-generate missing script blocks when in scope, then re-run mapping and recount.
+- Do not declare completion while any test case is unmapped or any script test is orphaned.
+- If missing input prevents generation, stop and ask for the exact missing detail.
+
+### 27.4 Mapping Key and Numbering
+
+- Use the test-case ID (`TC_<MODULE>_API_<FEATURE>_<ID>`, see `test-standard.md` Test Case ID Format) as the primary mapping key where available.
+- Every `test(...)` carries the structured banner defined in `coding-standard.md` §2.10.1. The banner format is owned there and is not restated in this gate.
+- Banner test-case numbers are contiguous, with no skipped or duplicate labels.

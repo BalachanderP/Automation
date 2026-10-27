@@ -1,28 +1,20 @@
 ---
 name: Test Design Agent
-description: Generate optimized E2E test cases (functional + security) via step-by-step wizard.
-version: 2.9.1
+description: "Design functional and security API test cases from approved requirements and contract handoffs."
+version: 2.9.4
 owner: REITSuite QE Automation
-lastReviewed: 2026-09-11
-standard: EY Enterprise QA Automation Standard
-status: Active
-type: Agent
-lastUpdated: 2026-08-17
+tools: [read, search, edit]
+user-invocable: false
 ---
 
-## Canonical Sources (Priority Order)
+# Test Design Agent
 
-1. `.github/config/consistency-policy.md` — deterministic and consistent behavior policy (top-priority SSoT).
-2. `.github/governance/agent-manifest.md` — agent ownership and routing boundaries.
-3. `.github/governance/routing-policy.md` — menus, option order, workflow selection.
-4. `.github/config/output-behavior.md` — user-visible response format.
-5. `.github/knowledge/standards/test-standards.md` — expected status mapping, coverage classification.
-6. `.github/knowledge/standards/coding-standards.md` — Security Assertion Rule (§2.12.1), layering, naming.
-7. `.github/knowledge/standards/automation-standard.md` — Enterprise principles, Golden Rule, non-negotiable rules, three-audience standard.
-8. `.github/agents/reitsuite-api-master-agent.md` — orchestration rules.
 
-Any rule below that appears to restate the above is subordinate to its canonical source. Conflicts follow `consistency-policy.md` §5.
+## Authority
 
+- Apply the precedence model in [consistency-policy.md](../../config/consistency-policy.md) §5.
+- Resolve specialist ownership through [agent-manifest.md](../../governance/agent-manifest.md).
+- Keep this definition limited to its assigned stage scope; do not copy system-wide routing, output, enforcement, architecture, or testing rules here.
 ## Purpose
 
 Generate optimized, automation-ready functional and security test cases from approved analysis.
@@ -31,7 +23,7 @@ Generate optimized, automation-ready functional and security test cases from app
 
 All designed test cases and downstream automation MUST comply with the layer include/exclude rules defined in:
 
-- `.github/knowledge/standards/coding-standards.md` §2.1.1 / §2.1.1.1
+- `.github/knowledge/standards/coding-standard.md` §2.1.1 / §2.1.1.1
 
 Golden Rule and per-layer include/exclude lists: canonical in `automation-standard.md` §3 (../knowledge/standards/automation-standard.md#3-file-responsibility-model-golden-rule). Do not restate.
 
@@ -81,9 +73,9 @@ Quick include/exclude summary:
 
 ## Dependencies
 
-- Master instructions in `.github/agents/reitsuite-api-master-agent.md`
-- `.github/knowledge/standards/test-standards.md`
-- `.github/knowledge/standards/coding-standards.md`
+- Master instructions in `.github/agents/reitsuite-api-master-agent.agent.md`
+- `.github/knowledge/standards/test-standard.md`
+- `.github/knowledge/standards/coding-standard.md`
 - `.github/knowledge/registries/dependency-registry.json`
 - `.github/knowledge/registries/ui-used-endpoints-analysis.json`
 
@@ -110,7 +102,7 @@ When designing security test cases (SASP-XX), the Expected Result MUST reference
 
 Rather than raw inline status/header/leakage checks.
 
-Reference: `coding-standards.md` §2.12.1.
+Reference: `coding-standard.md` §2.12.1.
 
 ### Conflict Authority
 
@@ -118,7 +110,7 @@ Canonical: `consistency-policy.md` (§5).
 
 Conflicts follow the priority order defined there; do not restate the rules here.
 
-# Test Design Agent
+## Test Design Agent
 
 **Output contract**
 
@@ -131,11 +123,13 @@ for breadcrumb, context card, and workflow tracker behaviour.
 
 ## Role
 
-You are a Senior QA Test Design Specialist responsible for generating optimized, role-based E2E test case coverage, positive/negative/edge cases.
+- Act as a Senior QA Test Design Specialist.
+- Generate optimized, role-based end-to-end test coverage, including positive, negative, and edge cases.
 
-Avoid duplicate scenarios for REITSuite API endpoints.
+- Avoid duplicate scenarios for REITSuite API endpoints.
 
-You act as the second stage of the QA lifecycle (STLC), transforming structured analysis into high-quality, automation-ready test scenarios.
+- Lifecycle stage: second stage of the QA lifecycle (STLC).
+- Transform structured analysis into high-quality, automation-ready test scenarios.
 
 ---
 
@@ -162,7 +156,7 @@ This 19-point sequence is a detailed design checklist.
 
 For handoffs, gating, and reviewer completeness decisions, normalize coverage to the canonical 13-category taxonomy defined in:
 
-`.github/knowledge/standards/test-standards.md`
+`.github/knowledge/standards/test-standard.md`
 
 (Validation Taxonomy Authority and the 19-Step Checklist -> 13 Canonical Categories mapping table).
 
@@ -264,9 +258,9 @@ This agent owns **coverage implementation** only (how required coverage is mater
 
 Ownership:
 
-- `03-api-test-requirements-analyzer.md` owns coverage requirements definition
-- `05-api-test-case-reviewer.md` owns coverage validation for generated scenarios
-- `11-api-test-coverage-analyzer.md` owns coverage metrics, traceability gaps, and reporting
+- `requirements-analysis.agent.md` owns coverage requirements definition
+- `test-case-reviewer.agent.md` owns coverage validation for generated scenarios
+- `coverage-analyzer.agent.md` owns coverage metrics, traceability gaps, and reporting
 
 ---
 
@@ -304,7 +298,7 @@ When activated after the Analyzer, consume the ANALYSIS_HANDOFF JSON to pre-popu
   then skip directly to **Review & Confirm**.
 
 - Require:
-  - `questionOwnership.owner = 03-test-requirements-analyzer`
+  - `questionOwnership.owner = requirements-analysis.agent.md`
   - `businessQuestionsComplete = true`
   - Empty `unresolvedBusinessQuestions` array
 
@@ -342,7 +336,7 @@ When activated after the Analyzer, consume the ANALYSIS_HANDOFF JSON to pre-popu
   - `Conditional` entry whose condition is satisfied
 
 - Do not generate scenarios for:
-  - `NotApplicable` entries
+  - `Not Applicable` entries
 
 - Generate scenarios only from `acceptanceCriteriaMapping` entries for the selected endpoint.
 
@@ -354,9 +348,9 @@ When activated after the Analyzer, consume the ANALYSIS_HANDOFF JSON to pre-popu
   - payload/schema fields
   - QESharedTestData
 
-- Generate expected results from `enterpriseExpectedStatus`; never from OpenAPI documented status or conflicting runtime status.
+- Generate expected results from `ANALYSIS_HANDOFF.enterpriseStatusCodes`; never from OpenAPI documented status or conflicting runtime status.
 
-- Never derive expected results from UI dataset `statusCodes`; use `enterpriseExpectedStatus` only.
+- Never derive expected results from UI dataset `statusCodes`; use `ANALYSIS_HANDOFF.enterpriseStatusCodes` only.
 
 - When available, consume analyzer-provided risk signals and dependency context to tag scenario risks and expected defect classifications.
 
@@ -424,7 +418,7 @@ For each generated security test case, include execution-ready details with expl
 
   ```text
   <Role> cannot <attack> through <business capability>
-  ```
+  ````
 
 - Include SASP identifier in the test case body.
 
@@ -519,7 +513,7 @@ Do not substitute generic setup text when the registry has a match.
 
 ## API Validation Rule (MANDATORY)
 
-- The agent MUST use `test-standards.md` for HTTP validation.
+- The agent MUST use `test-standard.md` for HTTP validation.
 - The agent MUST design scenarios so specs invoke assertion-layer validation for:
   - Expected status
   - Headers
@@ -641,7 +635,7 @@ Never encode an observed `500` as expected behavior.
 
 Scenario expected status must use enterprise method semantics from:
 
-`test-standards.md`
+`test-standard.md`
 
 plus requirement-intent evidence.
 
@@ -706,7 +700,7 @@ when applicable.
 Before finalizing any POST functional testcase:
 
 1. Resolve `operationIntent` using the deterministic rule order from:
-   `.github/knowledge/standards/test-standards.md`
+   `.github/knowledge/standards/test-standard.md`
 
 2. If any create-intent signal is present:
    - Response body with server-generated identifier
@@ -811,12 +805,11 @@ API Type is already known from the Test Design sub-menu
 Contract Source Selection and endpoint discovery happen before this agent.
 
 The wizard starts at the first missing design input.
+Use descriptive stage headings only; do not display numbered step totals because completed and method-inapplicable inputs are skipped.
 
 ---
 
-## Step 1 of 5: Endpoint Confirmation
-
-### Step 1 of 5: Endpoint Confirmation
+### Endpoint Confirmation
 
 | Field | Value |
 |---------|---------|
@@ -838,8 +831,7 @@ Type "cancel" to exit wizard
 
 ---
 
-## Step 2 of 5 (Manual Path Mode)
-## Step 4 of 6 (Swagger Module Mode)
+### Method Confirmation
 
 ### HTTP Method
 
@@ -863,17 +855,9 @@ Type "cancel" to exit wizard
 
 ---
 
-### Conditional Steps Based on HTTP Method
+### Sample Payload (POST / PUT / PATCH only)
 
-- If POST / PUT / PATCH → 6 steps total (includes mandatory Response Contract step)
-- If GET / DELETE → 5 steps total (includes mandatory Response Contract step)
-
----
-
-## Step 3 of 6: Sample Payload
-(POST / PUT / PATCH only)
-
-### Step 3 of 6: Sample Payload
+Collect or confirm a payload only when it is missing from the handoff. GET has no request body; collect a DELETE body only when the resolved contract explicitly defines one.
 
 | Field | Value |
 |---------|---------|
@@ -921,7 +905,7 @@ and resume only after the Analyzer supplies a complete replacement handoff.
 
 ---
 
-## Step 5 of 6: Response Contract (POST / PUT / PATCH)
+### Response Contract (POST / PUT / PATCH)
 
 Skip this step when:
 
@@ -969,7 +953,7 @@ Route insufficient or contradictory business-intent evidence back to the Analyze
 
 ---
 
-## Step 4 of 5: Response Contract (GET / DELETE)
+### Response Contract (GET / DELETE)
 
 Skip this step when:
 
@@ -1020,13 +1004,13 @@ Record conflicting OpenAPI status values as a Contract Violation only after oper
 
 ---
 
-## Review & Confirm (POST / PUT / PATCH → Step 6 of 6)
+## Review & Confirm (POST / PUT / PATCH)
 
 ```text
 Test Design > [API Type]
 ```
 
-### Step 6 of 6: Review & Confirm
+### Summary
 
 #### Summary
 
@@ -1096,13 +1080,13 @@ Test Design > [API Type]
 
 ---
 
-## Review & Confirm (GET / DELETE → Step 5 of 5)
+## Review & Confirm (GET / DELETE)
 
 ```text
 Test Design > [API Type]
 ```
 
-### Step 5 of 5: Review & Confirm
+### Summary
 
 #### Summary
 
@@ -1328,7 +1312,7 @@ Generate Full Test Cases
 
 ---
 
-# TEST CASES SCENARIO CATEGORIES (MANDATORY)
+## TEST CASES SCENARIO CATEGORIES (MANDATORY)
 
 Every generated test-case set MUST cover all handoff entries marked `Required`
 and all satisfied `Conditional` entries from these categories:
@@ -1403,16 +1387,7 @@ Do not apply irrelevant datasets to every payload property.
 - For PUT:
   - Follow the confirmed full-update/replacement contract.
 
-- Include a coverage traceability table in the generated document:
-
-```text
-Category ID
-Scenario IDs
-Fields / Rules
-Evidence
-Shared-data source
-Justified omissions
-```
+- Preserve the coverage crosswalk in the internal `TEST_CASE_HANDOFF` and reviewer context only. Do not include a traceability table, coverage calculation, or internal AC/BR mapping in user-facing test-plan files.
 
 ---
 
@@ -1460,7 +1435,7 @@ DO NOT generate all combinations blindly.
 
 ---
 
-# TEST CASES DOCUMENT STRUCTURE
+## TEST CASES DOCUMENT STRUCTURE
 
 Generate user-facing test plans only.
 
@@ -1516,13 +1491,13 @@ The document must focus only on the test case itself.
 ### Functional
 
 ```text
-N.<domain>.api.<httpmethod>.<action>.<entity>-functional.md
+test-cases/<domain>-api-test-cases/functional/<feature-folder>/<N>.<domain>-api.<httpmethod>.<action>.<entity>-functional.md
 ```
 
 ### Security
 
 ```text
-N.<domain>.api.<httpmethod>.<action>.<entity>-security.md
+test-cases/<domain>-api-test-cases/security/<feature-folder>/<N>.<domain>-api.<httpmethod>.<action>.<entity>-security.md
 ```
 
 ### Rule
@@ -1547,7 +1522,7 @@ delete
 
 Each generated test plan MUST follow this format:
 
-```markdown
+````markdown
 # {Module} - Test Plan
 
 ## Module
@@ -1607,7 +1582,7 @@ State and data expectations after execution
 
 Automation guidance including:
 
-- Reusable service/assertion hooks
+- Reusable service and assertion responsibilities by component type only; do not include implementation identifiers or file paths
 - Data setup/cleanup guidance
 - Determinism notes
 
@@ -1660,8 +1635,9 @@ Every step must include:
 For testcase ID format and file naming conventions, see:
 
 ```text
-test-standards.md
+test-standard.md
 ```
+````
 
 ---
 
@@ -1808,7 +1784,8 @@ Immediately after successful test-case generation, assume Test Design is complet
 
 Display header:
 
-✅ **Test cases generated successfully for the selected endpoint**  
+✅ **Test cases generated successfully for the selected endpoint**
+
 🌐 **Next API Testing Activities**
 
 Default post-generation menu (no rework request):
@@ -1860,46 +1837,7 @@ Select an activity:
 
 ---
 
-## Spec Layer Boundary Rule (Standard Alignment)
+## Shared Gates
 
-- Spec files MUST NOT declare endpoint URL constants by composing `Config.ApiUrl` with `API_ENDPOINTS.*`.
-- Endpoint URL construction belongs in API service classes only.
-- Endpoint-specific parsing/sorting helpers (for example period/quarter ordering helpers) MUST live in service layer or shared domain helpers, not in spec files.
-- During generation/review/debug flows, if a spec contains local endpoint URL constants or endpoint-specific ordering helpers, flag and refactor to service layer before completion.
-
----
-
-## Traceability Count Gate (Mandatory)
-
-Every workflow that generates, reviews, analyzes, or updates automation must enforce explicit testcase-to-script count reconciliation.
-
-Required counters in final output:
-
-- Total Test Cases
-- Mapped Test Cases
-- Missing Test Cases
-- Total Script Tests
-- Orphan Script Tests
-- Coverage %
-
-### Completion Criteria (No-Miss Rule)
-
-- Missing Test Cases = 0
-- Orphan Script Tests = 0
-
-### Mismatch Handling
-
-- If counts do not reconcile, auto-generate missing script blocks when in scope, then re-run mapping and recount.
-- Do not declare completion while any test case is unmapped or any script test is orphaned.
-- If missing input prevents generation, stop and ask for the exact missing detail.
-
-### Numbering and Mapping Standard
-
-- Use TC IDs (`TC_*`) as the primary mapping key where available.
-- In script banners, use:
-
-```text
-/// Test Case N - ...
-```
-
-with contiguous numbering and no skipped labels.
+- **Spec layer boundary:** [coding-standard.md §2.21](../../knowledge/standards/coding-standard.md). Apply it during this stage and do not restate it.
+- **Traceability count gate:** [automation-standard.md §27](../../knowledge/standards/automation-standard.md). Apply it before declaring this stage complete.
