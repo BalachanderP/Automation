@@ -1,0 +1,29 @@
+{
+  "authenticationFailures": [
+    {
+      "state": "missing",
+      "headerEnv": null,
+      "expectedStatusCode": 401
+    },
+    {
+      "state": "empty",
+      "headerEnv": null,
+      "expectedStatusCode": 401
+    },
+    {
+      "state": "malformed",
+      "headerEnv": "TRIAL_BALANCE_AUTH_HEADER_MALFORMED",
+      "expectedStatusCode": 401
+    },
+    {
+      "state": "invalid",
+      "headerEnv": "TRIAL_BALANCE_AUTH_HEADER_INVALID",
+      "expectedStatusCode": 401
+    },
+    {
+      "state": "expired",
+      "headerEnv": "TRIAL_BALANCE_AUTH_HEADER_EXPIRED",
+      "expectedStatusCode": 401
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    "paths": {
+      "@api-services/*": ["./src/api-services/*"],
+      "@assertions/*": ["./src/assertions/*"],
+      "@base/*": ["./src/fixtures/*"],
+      "@config/*": ["./src/config/*"],
+      "@constants/*": ["./src/constants/*"],
+      "@enums/*": ["./src/framework/enums/*"],
+      "@framework/*": ["./src/framework/*"],
+      "@helpers/*": ["./src/helpers/*"],
+      "@test-data/*": ["./src/test-data/*"],
+      "@test-matrices/*": ["./src/test-matrices/*"]
+    },
+    "lib": ["ES2020", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": ["node", "playwright"]
+  },
+  "include": ["src", "tests", "playwright.config.ts"],
+  "exclude": ["node_modules", "artifacts"]
+}

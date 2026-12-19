@@ -1,0 +1,80 @@
+name: QEAPI Playwright Tests
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'QEAPI/**'
+      - '.github/workflows/qeapi-playwright.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'QEAPI/**'
+      - '.github/workflows/qeapi-playwright.yml'
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: QEAPI
+    env:
+      TRIAL_BALANCE_API_BASE_URL: ${{ vars.TRIAL_BALANCE_API_BASE_URL || secrets.TRIAL_BALANCE_API_BASE_URL }}
+      TRIAL_BALANCE_TOKEN_SA: ${{ secrets.TRIAL_BALANCE_TOKEN_SA }}
+      TRIAL_BALANCE_TOKEN_EA: ${{ secrets.TRIAL_BALANCE_TOKEN_EA }}
+      TRIAL_BALANCE_TOKEN_EU: ${{ secrets.TRIAL_BALANCE_TOKEN_EU }}
+      TRIAL_BALANCE_TOKEN_XR: ${{ secrets.TRIAL_BALANCE_TOKEN_XR }}
+      TRIAL_BALANCE_XT_AUTHORIZATION_HEADER: ${{ secrets.TRIAL_BALANCE_XT_AUTHORIZATION_HEADER }}
+      TRIAL_BALANCE_VALID_PERIOD_ID: ${{ vars.TRIAL_BALANCE_VALID_PERIOD_ID || secrets.TRIAL_BALANCE_VALID_PERIOD_ID }}
+      TRIAL_BALANCE_UNKNOWN_PERIOD_ID: ${{ vars.TRIAL_BALANCE_UNKNOWN_PERIOD_ID || secrets.TRIAL_BALANCE_UNKNOWN_PERIOD_ID }}
+      TRIAL_BALANCE_VALID_PROPERTY_ID: ${{ vars.TRIAL_BALANCE_VALID_PROPERTY_ID || secrets.TRIAL_BALANCE_VALID_PROPERTY_ID }}
+      TRIAL_BALANCE_AUTH_HEADER_MALFORMED: ${{ secrets.TRIAL_BALANCE_AUTH_HEADER_MALFORMED }}
+      TRIAL_BALANCE_AUTH_HEADER_INVALID: ${{ secrets.TRIAL_BALANCE_AUTH_HEADER_INVALID }}
+      TRIAL_BALANCE_AUTH_HEADER_EXPIRED: ${{ secrets.TRIAL_BALANCE_AUTH_HEADER_EXPIRED }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: QEAPI/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck and validate agent configuration
+        run: |
+          npm run typecheck
+          npm run agent:validate
+
+      - name: Run API tests
+        run: npm run test:api
+
+      - name: Generate Allure report
+        if: always()
+        continue-on-error: true
+        run: npm run allure:generate
+
+      - name: Upload API test report
+        if: always() && hashFiles('QEAPI/artifacts/allure-report/index.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: qeapi-allure-report
+          path: QEAPI/artifacts/allure-report
+          retention-days: 30
+
+      - name: Upload API traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qeapi-test-results
+          path: QEAPI/artifacts/test-results/
+          retention-days: 14
