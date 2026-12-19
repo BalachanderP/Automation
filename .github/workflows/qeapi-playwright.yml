@@ -2,7 +2,6 @@ name: QEAPI Playwright Tests
 
 on:
   push:
-    branches: [ main, master ]
     paths:
       - 'QEAPI/**'
       - '.github/workflows/qeapi-playwright.yml'
@@ -56,6 +55,7 @@ jobs:
           npm run agent:validate
 
       - name: Run API tests
+        id: api-tests
         run: npm run test:api
 
       - name: Generate Allure report
@@ -64,12 +64,29 @@ jobs:
         run: npm run allure:generate
 
       - name: Upload API test report
+        id: upload-allure-report
         if: always() && hashFiles('QEAPI/artifacts/allure-report/index.html') != ''
         uses: actions/upload-artifact@v4
         with:
           name: qeapi-allure-report
           path: QEAPI/artifacts/allure-report
           retention-days: 30
+
+      - name: Add test results to run summary
+        if: always()
+        env:
+          API_TEST_OUTCOME: ${{ steps.api-tests.outcome }}
+          ALLURE_REPORT_URL: ${{ steps.upload-allure-report.outputs.artifact-url }}
+        run: |
+          {
+            echo "## QEAPI test results"
+            printf -- '- **Test outcome:** `%s`\n' "$API_TEST_OUTCOME"
+            if [ -n "$ALLURE_REPORT_URL" ]; then
+              printf -- '- **Allure report:** [Download report artifact](%s)\n' "$ALLURE_REPORT_URL"
+            else
+              echo "- **Allure report:** Not generated; check the report-generation step."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload API traces
         if: failure()

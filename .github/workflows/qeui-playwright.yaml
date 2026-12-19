@@ -1,9 +1,8 @@
 name: QEUI Playwright Smoke Tests
 
 on:
-  # ✅ Automatically runs when code is pushed or PR is opened to main/master
+  # Runs on QEUI pushes and on pull requests targeting main/master.
   push:
-    branches: [ main, master ]
     paths:
       - 'QEUI/**'
       - '.github/workflows/qeui-playwright.yaml'
@@ -125,12 +124,29 @@ jobs:
 
       # 8️⃣ Upload the report as a workflow artifact
       - name: Upload Allure Playwright Report
+        id: upload-allure-report
         if: always() && hashFiles('QEUI/artifacts/allure-report/index.html') != ''
         uses: actions/upload-artifact@v4.4.0
         with:
           name: qeui-allure-report
           path: QEUI/artifacts/allure-report
           retention-days: 30
+
+      - name: Add test results to run summary
+        if: always()
+        env:
+          UI_TEST_OUTCOME: ${{ steps.smoke-tests.outcome }}
+          ALLURE_REPORT_URL: ${{ steps.upload-allure-report.outputs.artifact-url }}
+        run: |
+          {
+            echo "## QEUI test results"
+            printf -- '- **Test outcome:** `%s`\n' "$UI_TEST_OUTCOME"
+            if [ -n "$ALLURE_REPORT_URL" ]; then
+              printf -- '- **Allure report:** [Download report artifact](%s)\n' "$ALLURE_REPORT_URL"
+            else
+              echo "- **Allure report:** Not generated; check the report-generation step."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # 9️⃣ Upload Playwright trace/video (if failed)
       - name: Upload Playwright Trace (if failed)
@@ -161,3 +177,15 @@ jobs:
       - name: Deploy report and dashboard to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Add published UI report to run summary
+        if: always()
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          if [ -n "$PAGES_URL" ]; then
+            printf -- '## QEUI published report\n\n[Open GitHub Pages report](%s)\n' "$PAGES_URL" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## QEUI published report" >> "$GITHUB_STEP_SUMMARY"
+            echo "GitHub Pages deployment did not produce a report URL." >> "$GITHUB_STEP_SUMMARY"
+          fi
