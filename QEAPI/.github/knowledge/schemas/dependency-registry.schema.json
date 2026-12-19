@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependency Registry",
+  "description": "Endpoint dependency mappings, entity hierarchy, setup and cleanup guidance. An empty registry is valid and means every lookup is UNMAPPED (fail-closed: agents must not infer dependencies).",
+  "type": "object",
+  "required": ["metadata", "entityHierarchy", "dependencyRegistry", "ownership", "agentGuidance"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["version", "owner", "purpose", "lastReviewed"],
+      "properties": {
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "owner": { "type": "string", "minLength": 1 },
+        "purpose": { "type": "string", "minLength": 1 },
+        "lastReviewed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "entityHierarchy": { "type": "object" },
+    "dependencyRegistry": { "type": "object" },
+    "ownership": {
+      "type": "object",
+      "required": ["owner", "sourceOfTruth"],
+      "properties": { "owner": { "type": "string" }, "sourceOfTruth": { "type": "string" } }
+    },
+    "agentGuidance": {
+      "type": "object",
+      "required": ["purpose", "usedBy"],
+      "properties": { "purpose": { "type": "string" }, "usedBy": { "type": "array", "items": { "type": "string" } } }
+    }
+  },
+  "additionalProperties": true
+}

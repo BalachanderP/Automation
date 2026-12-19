@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Functional Validation Registry",
+  "description": "Validates the validation taxonomy and method rules.",
+  "type": "object",
+  "required": [
+    "metadata",
+    "taxonomy",
+    "methodRules"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "version",
+        "owner",
+        "purpose",
+        "lastReviewed"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "lastReviewed": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "taxonomy": {
+      "type": "object",
+      "required": [
+        "categories"
+      ],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "minItems": 13,
+          "maxItems": 13,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 13
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "methodRules": {
+      "type": "object",
+      "required": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "requestBodyAllowed",
+          "requestBodyCollection"
+        ]
+      }
+    },
+    "roleDefaultDeniedStatuses": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "enum": [
+          401,
+          403
+        ]
+      }
+    }
+  },
+  "additionalProperties": true
+}

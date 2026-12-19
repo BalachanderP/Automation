@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage-handoff-template.schema.json",
+  "title": "Stage Handoff Template",
+  "type": "object",
+  "required": [
+    "handoffType",
+    "version",
+    "sourceStage",
+    "targetStage",
+    "status",
+    "context",
+    "artifacts",
+    "notes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "handoffType": {
+      "enum": [
+        "requirements-to-test-design",
+        "test-design-to-automation",
+        "automation-to-governance"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "sourceStage": {
+      "enum": [
+        "requirements",
+        "test-design",
+        "automation"
+      ]
+    },
+    "targetStage": {
+      "enum": [
+        "test-design",
+        "automation",
+        "governance"
+      ]
+    },
+    "status": {
+      "const": "template"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

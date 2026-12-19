@@ -1,0 +1,60 @@
+{
+  "authorizedRoles": [
+    {
+      "userRole": "System Administrator",
+      "apiRole": "SA",
+      "expectedStatusCode": 200
+    },
+    {
+      "userRole": "Engagement Administrator",
+      "apiRole": "EA",
+      "expectedStatusCode": 200
+    },
+    {
+      "userRole": "Engagement User",
+      "apiRole": "EU",
+      "expectedStatusCode": 200
+    }
+  ],
+  "deniedRoles": [
+    {
+      "userRole": "External Checklist User",
+      "apiRole": "XR",
+      "expectedStatusCode": 403
+    }
+  ],
+  "externalTempUser": {
+    "userRole": "External Temp User",
+    "apiRole": "XT",
+    "expectedStatusCode": 401
+  },
+  "validationStatusCode": 400,
+  "notFoundStatusCode": 404,
+  "queryParameterNames": {
+    "periodId": "PeriodId",
+    "includeIncomplete": "IncludeIncomplete",
+    "propertyId": "PropertyId",
+    "purpose": "Purpose"
+  },
+  "invalidOptionalQueries": [
+    {
+      "parameter": "IncludeIncomplete",
+      "value": "not-a-boolean"
+    },
+    {
+      "parameter": "PropertyId",
+      "value": "not-an-integer"
+    },
+    {
+      "parameter": "Purpose",
+      "value": "not-an-integer"
+    }
+  ],
+  "authenticationStates": [
+    "missing",
+    "empty",
+    "malformed",
+    "invalid",
+    "expired"
+  ]
+}

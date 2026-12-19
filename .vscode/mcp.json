@@ -1,0 +1,29 @@
+{
+	"servers": {
+		"com.atlassian/atlassian-mcp-server": {
+			"type": "http",
+			"url": "https://mcp.atlassian.com/v2/mcp"
+		},
+		"github": {
+			"type": "http",
+			"url": "https://api.githubcopilot.com/mcp/"
+		},
+		"io.github.sbroenne/mcp-server-excel": {
+			"type": "stdio",
+			"command": "dnx",
+			"args": [
+				"Sbroenne.ExcelMcp.McpServer@2.5.0",
+				"--yes"
+			]
+		},
+		"microsoft/playwright-mcp": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@playwright/mcp@latest"
+			]
+		}
+	},
+	"inputs": []
+}

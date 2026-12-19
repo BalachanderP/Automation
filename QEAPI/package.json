@@ -1,0 +1,26 @@
+{
+  "name": "qeapi",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "agent:validate": "node .github/scripts/validate-agent-config.mjs",
+    "test": "playwright test",
+    "test:api": "playwright test tests/trial-balance-api",
+    "allure:generate": "allure generate ./artifacts/allure-results --clean --output ./artifacts/allure-report",
+    "allure:open": "allure open ./artifacts/allure-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^26.6.5",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "allure": "^3.21.0",
+    "allure-playwright": "^3.14.0",
+    "typescript": "^7.0.2"
+  }
+}
